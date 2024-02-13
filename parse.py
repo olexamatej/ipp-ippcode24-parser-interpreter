@@ -17,19 +17,25 @@ def check_header():
 
 
 def check_var(arg):
+    if(isinstance(arg, list)):
+        if(len(arg) != 1):
+            #TODO error
+            sys.exit(23)
+        arg = ''.join(arg)
+    
     var_re = r"^(LF|TF|GF)@[a-zA-Z_$&%*!?-][a-zA-Z0-9_$&%*!?-]*$"
     if re.match(var_re, arg):
-        return True
+        return ["var"]
     else:
-        return False
-
+        #TODO error
+        sys.exit(23)        
+        
 def check_symb(arg):
     var_re = r"^(LF|TF|GF)@[a-zA-Z_$&%*!?-][a-zA-Z0-9_$&%*!?-]*$"
     bool_re = r"^bool@(true|false)$"
     string_re = r'^string@((?![\s#"\\]).|\\[0-9]{3})*$'
     nil_re = r"^nil@nil$"
     type_re = r"^(int|bool|string)$"
-    label_re = r"^[a-zA-Z_$&%*!?-][a-zA-Z0-9_$&%*!?-]*$"
 
     if re.match(var_re, arg):
         return "var"
@@ -41,8 +47,7 @@ def check_symb(arg):
         return "nil"
     if re.match(type_re, arg):
         return "type"
-    if re.match(label_re, arg):
-        return "label"
+
     return False
 
 def check_varsymbol(arg):
@@ -56,49 +61,98 @@ def check_varsymbol(arg):
     if not symbol:
         #TODO error
         sys.exit(23)
-    return symbol
+    return ["var", symbol]
+
+def check_var_symb_symb(arg):
+    if len(arg) != 3:
+        #TODO error
+        sys.exit(23)
+    if not check_var(arg[0]):
+        #TODO error
+        sys.exit(23)
+    symbol1 = check_symb(arg[1])
+    symbol2 = check_symb(arg[2])
+    if not symbol1 or not symbol2:
+        #TODO error
+        sys.exit(23)
+    return ["var", symbol1, symbol2]
 
 def check_zero_args(arg):
     if len(arg) != 0:
         #TODO error
         sys.exit(23)
+    return []
+
+def check_label(arg):
+    label_re = r"^[a-zA-Z_$&%*!?-][a-zA-Z0-9_$&%*!?-]*$"
+    if not re.match(label_re, arg):
+        #TODO error
+        sys.exit(23)
+    return ["label"]
+
+def check_label_sym_sym(arg):
+    if len(arg) != 3:
+        #TODO error
+        sys.exit(23)
+    if not check_label(arg[0]):
+        #TODO error
+        sys.exit(23)
+    symbol1 = check_symb(arg[1])
+    symbol2 = check_symb(arg[2])
+    if not symbol1 or not symbol2:
+        #TODO error
+        sys.exit(23)
+    return ["label", symbol1, symbol2]
+
+def check_var_type(arg):
+    if len(arg) != 2:
+        #TODO error
+        sys.exit(23)
+    if not check_var(arg[0]):
+        #TODO error
+        sys.exit(23)
+    if not check_symb(arg[1]):
+        #TODO error
+        sys.exit(23)
+    return ["var", "type"]
+
 
 Instructions = {
     "MOVE": check_varsymbol,
     "CREATEFRAME": check_zero_args,
     "PUSHFRAME": check_zero_args,
     "POPFRAME": check_zero_args,
-    "DEFVAR": "var",
-    "CALL": "label",
+    "DEFVAR":  check_var,
+    "CALL": check_label,
     "RETURN": check_zero_args,
-    "PUSHS": "symb",
-    "POPS": "var",
-    "ADD": "var symb symb",
-    "SUB": "var symb symb",
-    "MUL": "var symb symb",
-    "IDIV": "var symb symb",
-    "LT": "var symb symb",
-    "GT": "var symb symb",
-    "EQ": "var symb symb",
-    "AND": "var symb symb",
-    "OR": "var symb symb",
+    "PUSHS": check_symb,
+    "POPS": check_var,
+    "ADD": check_var_symb_symb,
+    "SUB": check_var_symb_symb,
+    "MUL": check_var_symb_symb,
+    "IDIV": check_var_symb_symb,
+    "LT": check_var_symb_symb,
+    "GT": check_var_symb_symb,
+    "EQ": check_var_symb_symb,
+    "AND": check_var_symb_symb,
+    "OR": check_var_symb_symb,
     "NOT": check_varsymbol,
     "INT2CHAR": check_varsymbol,
-    "STRI2INT": "var symb symb",
-    "READ": "var type",
-    "WRITE": "symb",
-    "CONCAT": "var symb symb",
+    "STRI2INT": check_var_symb_symb,
+    "READ": check_var_type,
+    "WRITE": check_symb,
+    "CONCAT": check_var_symb_symb,
     "STRLEN": check_varsymbol,
-    "GETCHAR": "var symb symb",
-    "SETCHAR": "var symb symb",
+    "GETCHAR": check_var_symb_symb,
+    "SETCHAR": check_var_symb_symb,
     "TYPE": check_varsymbol,
-    "LABEL": "label",
-    "JUMP": "label",
-    "JUMPIFEQ": "label symb symb",
-    "JUMPIFNEQ": "label symb symb",
-    "EXIT": "symb",
-    "DPRINT": "symb",
-    "BREAK": check_zero_args
+    "LABEL": check_label,
+    "JUMP": check_label,
+    "JUMPIFEQ": check_label_sym_sym,
+    "JUMPIFNEQ": check_label_sym_sym,
+    "EXIT": check_symb,
+    "DPRINT": check_symb,
+    "BREAK": check_zero_args,
 }
 
 
@@ -117,11 +171,11 @@ def create_xml_tree():
         instruction.set("order", str(order))
         instruction.set("opcode", opcode)
 
-        Instructions[opcode](args)
+        arguments = Instructions[opcode](args)
 
-        for i in range(len(args)):
+        for i in range(len(arguments)):
             arg = ET.SubElement(instruction, "arg" + str(i+1))
-            arg.set("type", "var")
+            arg.set("type", arguments[i])
             arg.text = args[i]
 
         line = get_line()
