@@ -31,6 +31,12 @@ def check_var(arg):
         sys.exit(23)        
         
 def check_symb(arg):
+    if(isinstance(arg, list)):
+        if(len(arg) != 1):
+            #TODO error
+            sys.exit(23)
+        arg = ''.join(arg)
+    
     var_re = r"^(LF|TF|GF)@[a-zA-Z_$&%*!?-][a-zA-Z0-9_$&%*!?-]*$"
     bool_re = r"^bool@(true|false)$"
     string_re = r'^string@((?![\s#"\\]).|\\[0-9]{3})*$'
@@ -38,17 +44,17 @@ def check_symb(arg):
     type_re = r"^(int|bool|string)$"
 
     if re.match(var_re, arg):
-        return "var"
+        return ["var"]
     if re.match(bool_re, arg):
-        return "bool"
+        return ["bool"]
     if re.match(string_re, arg):
-        return "string"
+        return ["string"]
     if re.match(nil_re, arg):
-        return "nil"
+        return ["nil"]
     if re.match(type_re, arg):
-        return "type"
-
-    return False
+        return ["type"]
+    return []
+    
 
 def check_varsymbol(arg):
     if len(arg) != 2:
