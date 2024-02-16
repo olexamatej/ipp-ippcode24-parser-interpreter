@@ -171,10 +171,11 @@ Instructions = {
 }
 
 def check_types(optype, arguments):
-    print(optype, arguments)
-    if optype in ["ADD","SUB","MUL","IDIV"] and arguments[0] != "int" and arguments[1] != "int":
-        lex_syn_error()
-    if optype in ["LT","GT","EQ","AND","OR"] and arguments[0] != arguments[1]:
+    if optype not in ["ADD", "SUB", "MUL", "IDIV", "LT", "GT", "EQ", "AND", "OR"]:
+        return
+    if optype in ["ADD","SUB","MUL","IDIV"] and arguments[1] not in ["int", "var"] or arguments[2] not in ["int", "var"]: 
+        lex_syn_error()    
+    if optype in ["LT","GT","EQ","AND","OR"] and arguments[1] != arguments[2]:
         lex_syn_error()
     if optype in ["AND","OR"] and arguments[0] != "bool" and arguments[1] != "bool":
         lex_syn_error()
@@ -195,6 +196,7 @@ def create_xml_tree():
         instruction.set("opcode", opcode)
 
         arguments = Instructions[opcode](args)
+        check_types(opcode, arguments)
 
         for i in range(len(arguments)):
             arg = ET.SubElement(instruction, "arg" + str(i+1))
