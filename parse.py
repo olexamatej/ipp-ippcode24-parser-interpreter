@@ -177,7 +177,7 @@ def check_types(optype, arguments):
     if optype in ["LT","GT","EQ","AND","OR"]:
         if not (arguments[1] == "var" or arguments[2] == "var") and arguments[1] != arguments[2]:
             lex_syn_error()
-    if optype in ["AND","OR"] and arguments[0] != "bool" and arguments[1] != "bool":
+    if optype in ["AND","OR"] and arguments[0] not in ["bool", "var"] and arguments[1] not in ["bool", "var"]:
         lex_syn_error()
     return
 
