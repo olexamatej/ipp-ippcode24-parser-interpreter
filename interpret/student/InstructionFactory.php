@@ -1,20 +1,24 @@
 <?php
 
 namespace IPP\Student;
-use IPP\student\Instruction;
 
-class Defvar{
+use IPP\Student\Instruction;
+
+
+class Defvar extends Instruction{
+
     public function execute() {
-        echo "defvar\n";
+        echo $this->getOpcode()."\n";
+        // Code for the execute method
     }
 }
 
-class Add{
+class Add extends Instruction{
     public function execute() {
         echo "add\n";
     }
-
 }
+
 
 global $classDictionary;
 $classDictionary = [
@@ -26,24 +30,13 @@ $classDictionary = [
 function InstructionFactory(Instruction $instruction) {
     global $classDictionary;
 
-    if(class_exists("Defvar")) {
-        echo "exists";
-        // $instruction = new $className();
-
-    }
-    if(is_null($classDictionary)) {
-        echo "null";
-    }
-    echo $classDictionary['DEFVAR'];
-    
-
     if (is_array($classDictionary) && array_key_exists($instruction->getOpcode(), $classDictionary)) {
         $className = $classDictionary[$instruction->getOpcode()];
-        return new $className($instruction);
+        $instance = new Defvar($instruction->getOpcode(), $instruction->getOrder(), $instruction->getArguments());
+        $instance->execute();
       
     }
     else {
-
         return null; // Or handle the case when input doesn't match any class
     }
 }

@@ -39,13 +39,9 @@ class Interpreter extends AbstractInterpreter
             $instructions[] = new Instruction($opcode, $order, $arguments);
         }
         
-
+        
         $instance = InstructionFactory($instructions[0]); // This will create an instance of ClassC
-        $instance->execute($instructions[0]);
 
-        // echo $instructions[0]->getOpcode()."\n";
-
-        // $instructions[0]->printInstruction();
 
 
         // $val = $this->input->readString();
