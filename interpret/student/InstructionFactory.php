@@ -8,7 +8,7 @@ use IPP\Student\Instruction;
 class Defvar extends Instruction{
 
     public function execute() {
-        echo $this->getOpcode()."\n";
+        echo "defvar\n";
         // Code for the execute method
     }
 }

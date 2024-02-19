@@ -21,5 +21,20 @@ class Argument
     public function getValue() {
         return $this->value;
     }
+    
+    public static function createArgumentsFromNodeList($nodeList) {
+        $arguments = array();
 
+        foreach ($nodeList as $argument) {
+            if ($argument->nodeType == XML_TEXT_NODE) {
+                continue;
+            }
+
+            $type = $argument->getAttribute('type');
+            $value = $argument->nodeValue;
+            $arguments[] = new Argument($type, $value);
+        }
+
+        return $arguments;
+    }
 }

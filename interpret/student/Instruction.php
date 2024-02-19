@@ -33,6 +33,20 @@ class Instruction
         return $this->arguments;
     }
     
+    public static function createInstructionsFromXML($instructionXML) {
+        $instructions = array();
+
+        foreach ($instructionXML as $instruction) {
+            $opcode = $instruction->getAttribute('opcode');
+            $order = $instruction->getAttribute('order');
+            
+            $arguments = Argument::createArgumentsFromNodeList($instruction->childNodes);
+            $instructions[] = new Instruction($opcode, $order, $arguments);
+        }
+
+        return $instructions;
+    }
+    
     public function printInstruction(){
         echo "new\n";
         echo $this->getOpcode()."\n";

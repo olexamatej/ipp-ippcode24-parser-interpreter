@@ -11,6 +11,7 @@ require_once 'InstructionFactory.php';
 
 class Interpreter extends AbstractInterpreter
 {
+  
     public function execute(): int
     {
         // TODO: Start your code here
@@ -19,30 +20,18 @@ class Interpreter extends AbstractInterpreter
         $dom = $this->source->getDOMDocument();
         $instructionXML = $dom->getElementsByTagName('instruction');
         
+        $instructions = Instruction::createInstructionsFromXML($instructionXML);
         
-        foreach($instructionXML as $instruction){
-            $opcode = $instruction->getAttribute('opcode');
-            $order = $instruction->getAttribute('order');
-            
-            $arguments = array();
+      
 
+        $isRunning = true;
+        $instructionCounter = 0;
 
-            foreach($instruction->childNodes as $argument){
-                if ($argument->nodeType == XML_TEXT_NODE) {
-                    continue;
-                }
-
-                $type = $argument->getAttribute('type');
-                $value = $argument->nodeValue;
-                $arguments[] = new Argument($type, $value);
-            }
-            $instructions[] = new Instruction($opcode, $order, $arguments);
+        while($isRunning){
+            echo "running\n";
+            $isRunning = false;
         }
-        
-        
-        $instance = InstructionFactory($instructions[0]); // This will create an instance of ClassC
-
-
+    
 
         // $val = $this->input->readString();
         // $dom->saveXML($this->stdout->getStream());
