@@ -2,9 +2,6 @@
 
 namespace IPP\Student;
 
-use IPP\Core\AbstractInterpreter;
-use IPP\Core\Exception\NotImplementedException;
-
 
 class DataType
 {
@@ -46,4 +43,6 @@ class Instruction
         }
         echo "\n";
     }
+
+
 }

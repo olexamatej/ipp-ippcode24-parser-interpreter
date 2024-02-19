@@ -7,6 +7,8 @@ use IPP\Core\Exception\NotImplementedException;
 use IPP\Student\Instruction;
 use IPP\Student\Argument;
 
+require_once 'InstructionFactory.php';
+
 class Interpreter extends AbstractInterpreter
 {
     public function execute(): int
@@ -36,9 +38,14 @@ class Interpreter extends AbstractInterpreter
             }
             $instructions[] = new Instruction($opcode, $order, $arguments);
         }
-
         
-        $instructions[0]->printInstruction();
+
+        $instance = InstructionFactory($instructions[0]); // This will create an instance of ClassC
+        $instance->execute($instructions[0]);
+
+        // echo $instructions[0]->getOpcode()."\n";
+
+        // $instructions[0]->printInstruction();
 
 
         // $val = $this->input->readString();
