@@ -6,6 +6,8 @@ use IPP\Core\AbstractInterpreter;
 use IPP\Core\Exception\NotImplementedException;
 use IPP\Student\Instruction;
 use IPP\Student\Argument;
+use IPP\Student\InstructionFactory;
+use IPP\Student\FrameManager;
 
 require_once 'InstructionFactory.php';
 
@@ -22,17 +24,19 @@ class Interpreter extends AbstractInterpreter
         
         $instructions = Instruction::createInstructionsFromXML($instructionXML);
         
-      
-
         $isRunning = true;
         $instructionCounter = 0;
 
         while($isRunning){
-            echo "running\n";
-            $isRunning = false;
-        }
-    
+            InstructionFactory($instructions[$instructionCounter]);
 
+            if($instructionCounter == count($instructions)-1){
+                $isRunning = false;
+            }
+            $instructionCounter++;
+        }
+        
+        
         // $val = $this->input->readString();
         // $dom->saveXML($this->stdout->getStream());
         // $this->stdout->writeString("stdout");

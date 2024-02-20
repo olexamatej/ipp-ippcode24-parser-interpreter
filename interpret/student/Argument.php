@@ -15,13 +15,12 @@ class Argument
 
     public function getType() {
         return $this->type;
-
     }
 
     public function getValue() {
         return $this->value;
     }
-    
+
     public static function createArgumentsFromNodeList($nodeList) {
         $arguments = array();
 

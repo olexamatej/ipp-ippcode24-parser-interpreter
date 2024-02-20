@@ -8,14 +8,14 @@ use IPP\Student\Instruction;
 class Defvar extends Instruction{
 
     public function execute() {
-        echo "defvar\n";
+        echo "Defvar\n";
         // Code for the execute method
     }
 }
 
 class Add extends Instruction{
     public function execute() {
-        echo "add\n";
+        echo "Add\n";
     }
 }
 
@@ -32,7 +32,7 @@ function InstructionFactory(Instruction $instruction) {
 
     if (is_array($classDictionary) && array_key_exists($instruction->getOpcode(), $classDictionary)) {
         $className = $classDictionary[$instruction->getOpcode()];
-        $instance = new Defvar($instruction->getOpcode(), $instruction->getOrder(), $instruction->getArguments());
+        $instance = new $className($instruction->getOpcode(), $instruction->getOrder(), $instruction->getArguments());
         $instance->execute();
       
     }

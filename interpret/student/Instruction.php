@@ -2,13 +2,6 @@
 
 namespace IPP\Student;
 
-
-class DataType
-{
-
-}
-
-
 class Instruction
 {
     protected $opcode;
