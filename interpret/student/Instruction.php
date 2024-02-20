@@ -7,11 +7,13 @@ class Instruction
     protected $opcode;
     protected $order;
     protected $arguments;
-
-    public function __construct($opcode, $order, $arguments = array()) {
+    protected $frameManager;
+    
+    public function __construct($opcode, $order, $arguments = array(), FrameManager $frameManager) {
         $this->opcode = $opcode;
         $this->order = $order;
         $this->arguments = $arguments;
+        $this->frameManager = $frameManager;
     }
 
     public function getOpcode() {
@@ -26,7 +28,7 @@ class Instruction
         return $this->arguments;
     }
     
-    public static function createInstructionsFromXML($instructionXML) {
+    public static function createInstructionsFromXML($instructionXML, $interpreter) {
         $instructions = array();
 
         foreach ($instructionXML as $instruction) {
@@ -34,7 +36,7 @@ class Instruction
             $order = $instruction->getAttribute('order');
             
             $arguments = Argument::createArgumentsFromNodeList($instruction->childNodes);
-            $instructions[] = new Instruction($opcode, $order, $arguments);
+            $instructions[] = new Instruction($opcode, $order, $arguments, $interpreter);
         }
 
         return $instructions;

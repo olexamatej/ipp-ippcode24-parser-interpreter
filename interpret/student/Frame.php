@@ -14,9 +14,10 @@ class Frame{
         $this->frame = array();
     }
 
-    public function addVariable(Variable $variable){
+    public function createVariable(Variable $variable){
+        $this->frame[$variable->getName()] = null;
 
-        $this->frame[$variable->getName()] = $variable->getValue();
+        print_r($this->frame);
     }
 
     public function getVariable($varName){

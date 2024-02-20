@@ -3,19 +3,25 @@
 namespace IPP\Student;
 
 use IPP\Student\Instruction;
-
+use IPP\Student\Frame;
+use IPP\Student\FrameManager;
 
 class Defvar extends Instruction{
 
+    public function execute() {        
+        $variable = new Variable($this->arguments[0]->getValue());
+        $this->frameManager->addVariableToFrame($variable);
+    }
+}
+class Move extends Instruction{
     public function execute() {
-        echo "Defvar\n";
-        // Code for the execute method
+
     }
 }
 
 class Add extends Instruction{
     public function execute() {
-        echo "Add\n";
+
     }
 }
 
@@ -24,15 +30,16 @@ global $classDictionary;
 $classDictionary = [
     'DEFVAR' => 'IPP\Student\Defvar',
     'ADD' => 'IPP\Student\Add',
+    'MOVE' => 'IPP\Student\Move',
 ];
 
 // Function to create instances based on input
-function InstructionFactory(Instruction $instruction) {
+function InstructionFactory(Instruction $instruction, FrameManager $frameManager) {
     global $classDictionary;
 
     if (is_array($classDictionary) && array_key_exists($instruction->getOpcode(), $classDictionary)) {
         $className = $classDictionary[$instruction->getOpcode()];
-        $instance = new $className($instruction->getOpcode(), $instruction->getOrder(), $instruction->getArguments());
+        $instance = new $className($instruction->getOpcode(), $instruction->getOrder(), $instruction->getArguments(), $frameManager);
         $instance->execute();
       
     }

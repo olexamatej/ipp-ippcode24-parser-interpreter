@@ -8,7 +8,7 @@ class Variable
     protected $type;
     protected $value;
 
-    public function __construct($name, $type, $value) {
+    public function __construct($name, $type = 'null', $value = 'null') {
         $this->name = $name;
         $this->type = $type;
         $this->value = $value;
@@ -22,8 +22,14 @@ class Variable
         return $this->type;
     }
 
+    public function getFrame(){
+        $frame = explode("@", $this->name);
+        return $frame[0];
+    }
+
     public function getValue() {
-        return $this->value;
+        $frame = explode("@", $this->name);
+        return $frame[1];
     }
 
     public function setValue($value) {

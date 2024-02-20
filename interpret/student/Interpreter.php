@@ -13,28 +13,31 @@ require_once 'InstructionFactory.php';
 
 class Interpreter extends AbstractInterpreter
 {
-  
     public function execute(): int
     {
         // TODO: Start your code here
         // Check \IPP\Core\AbstractInterpreter for predefined I/O objects:
+        
+        $frameManager = new FrameManager();
+
 
         $dom = $this->source->getDOMDocument();
         $instructionXML = $dom->getElementsByTagName('instruction');
         
-        $instructions = Instruction::createInstructionsFromXML($instructionXML);
+        $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager);
         
         $isRunning = true;
         $instructionCounter = 0;
-
+        
         while($isRunning){
-            InstructionFactory($instructions[$instructionCounter]);
+            InstructionFactory($instructions[$instructionCounter], $frameManager);
 
             if($instructionCounter == count($instructions)-1){
                 $isRunning = false;
             }
             $instructionCounter++;
         }
+        
         
         
         // $val = $this->input->readString();

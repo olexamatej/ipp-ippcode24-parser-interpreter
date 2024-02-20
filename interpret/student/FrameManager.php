@@ -18,7 +18,19 @@ class FrameManager{
     }
 
     public function addVariableToFrame(Variable $variable){
-        $this->globalFrame->addVariable($variable);
+        
+        $frame = $variable->getFrame();
+
+        if($frame == "GF"){
+            $this->globalFrame->createVariable($variable);
+        }
+        else if($frame == "TF"){
+            $this->globalFrame->createVariable($variable);
+        }
+        else if($frame == "LF"){
+            $this->globalFrame->createVariable($variable);
+        }
+
     }
 
 }
