@@ -256,6 +256,101 @@ class NotInstruction extends Instruction{
     }
 }
 
+class Int2Char extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        
+        if(is_int($first_arg)){
+            $this->frameManager->saveVariableValue($this->arguments[0], chr($first_arg));
+        }
+        else{
+            echo "ERROR, not an integer\n";
+            exit(53);
+        }
+    }
+}
+
+class Stri2Int extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if(!is_string($first_arg) || !is_int($second_arg)){
+            echo "ERROR, not a string or not an integer\n";
+            exit(53);
+        }
+        
+        if($second_arg < 0 || $second_arg >= strlen($first_arg)){
+            echo "ERROR, index out of range\n";
+            exit(58);
+        }
+        
+        $this->frameManager->saveVariableValue($this->arguments[0], ord($first_arg[$second_arg]));
+    }
+}
+
+class Concat extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if(!is_string($first_arg) || !is_string($second_arg)){
+            echo "ERROR, not a string\n";
+            exit(53);
+        }
+        
+        $this->frameManager->saveVariableValue($this->arguments[0], $first_arg.$second_arg);
+    }
+}
+
+class GetChar extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if(!is_string($first_arg)){
+            echo "ERROR, not a string or not an integer\n";
+            exit(53);
+        }
+
+        if(!is_int($second_arg)){
+            $second_arg = (int)$second_arg;
+        }
+        
+        if($second_arg < 0 || $second_arg >= strlen($first_arg)){
+            echo "ERROR, index out of range\n";
+            exit(58);
+        }
+        
+        $this->frameManager->saveVariableValue($this->arguments[0], $first_arg[$second_arg]);
+    }
+}
+
+class Setchar extends Instruction{
+    public function execute(){
+        $string = $this->frameManager->getVariableValue($this->arguments[0]);
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if(!is_string($string)){
+            echo "ERROR, not a string\n";
+            exit(53);
+        }
+        
+        if(!is_int($first_arg)){
+            $first_arg = (int)$first_arg;
+        }
+        
+        if($first_arg < 0 || $first_arg >= strlen($string)){
+            echo "ERROR, index out of range\n";
+            exit(58);
+        }
+        
+        $string[$first_arg] = $second_arg[0];
+
+        $this->frameManager->saveVariableValue($this->arguments[0], $string);
+    }
+}
 
 
 
@@ -285,6 +380,12 @@ $classDictionary = [
     'AND' => 'IPP\Student\AndInstruction',
     'OR' => 'IPP\Student\OrInstruction',
     'NOT' => 'IPP\Student\NotInstruction',
+    'INT2CHAR' => 'IPP\Student\Int2Char',
+    'STRI2INT' => 'IPP\Student\Stri2Int',
+    'CONCAT' => 'IPP\Student\Concat',
+    'GETCHAR' => 'IPP\Student\GetChar',
+    'SETCHAR' => 'IPP\Student\SetChar',
+    'TYPE' => 'IPP\Student\Type',
 
 ];
 

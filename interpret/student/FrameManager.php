@@ -124,7 +124,7 @@ class FrameManager extends Frame{
         return $arg_value;
     }
 
-    public function saveVariableValue($symbol, $value){
+    public function saveVariableValue(Argument $symbol, $value){
         $variable = new Variable($symbol->getValue());
         $frame = $this->getFrameFromStr($variable->getFrame());
         $frame->setVariableValue($variable->getName(), $value);
