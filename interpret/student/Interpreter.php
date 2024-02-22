@@ -8,6 +8,7 @@ use IPP\Student\Instruction;
 use IPP\Student\Argument;
 use IPP\Student\InstructionFactory;
 use IPP\Student\FrameManager;
+use IPP\Student\Labels;
 
 require_once 'InstructionFactory.php';
 
@@ -19,27 +20,40 @@ class Interpreter extends AbstractInterpreter
         // Check \IPP\Core\AbstractInterpreter for predefined I/O objects:
         
         $frameManager = new FrameManager();
-
+        $labels = new Label();
 
         $dom = $this->source->getDOMDocument();
         $instructionXML = $dom->getElementsByTagName('instruction');
         
-        $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager);
+        $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager, $labels);
         
         $isRunning = true;
         $instructionCounter = 0;
         
-        while($isRunning){
-            InstructionFactory($instructions[$instructionCounter], $frameManager);
+        for($i = 0; $i < count($instructions); $i++){
+            if($instructions[$i]->getOpcode() == 'LABEL'){
+                $labels->addLabel($instructions[$i]->getArguments()[0]->getValue(), $i);
+            }
+        }
 
+        while($isRunning){
+            echo $instructionCounter;
+            InstructionFactory($instructions[$instructionCounter], $frameManager, $labels);
+            if($labels->getJump() != null){
+                $instructionCounter = $labels->getJump();
+                echo "jumping to ".$instructionCounter."\n";
+            }
             if($instructionCounter == count($instructions)-1){
                 $isRunning = false;
             }
             $instructionCounter++;
+            
         }
         
-        print_r($frameManager->getGlobalFrame());
-        print_r($frameManager->getLocalFrame());
+
+
+        // print_r($frameManager->getGlobalFrame());
+        // print_r($frameManager->getLocalFrame());
 
         // $val = $this->input->readString();
         // $dom->saveXML($this->stdout->getStream());

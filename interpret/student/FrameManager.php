@@ -7,17 +7,18 @@ use IPP\Student\Frame;
 use IPP\Student\Stack;
 
 
-
 class FrameManager extends Frame{
     protected Frame $globalFrame;
     protected ?Frame $temporaryFrame;
     protected ?Stack $localFrame;
+    protected $labels = array();
 
     public function __construct()
     {
         $this->globalFrame = new Frame();
         $this->localFrame = null;
         $this->temporaryFrame = null;
+        $this->labels = array();
     }
 
     public function createGlobalFrame(){
@@ -105,7 +106,18 @@ class FrameManager extends Frame{
             $this->checkNullLF();
             $this->localFrame->top()->createVariable($variable);
         }
+    }
 
+    public function getVariableValue($symbol){
+            if($symbol->isVar()){
+                $arg = new Variable($this->$symbol->getValue());
+                $arg_value = $this->getFrameFromStr($arg->getFrame())->getVariableValue($arg->getName());
+            }
+            else{
+                $arg_value = $this->$symbol->getValue();
+            }    
+        return $arg_value;
     }
 
 }
+

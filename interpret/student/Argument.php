@@ -21,7 +21,9 @@ class Argument
         return $this->value;
     }
 
-    
+    public function isVar(){
+        return $this->type == 'var';
+    }
 
     public static function createArgumentsFromNodeList($nodeList) {
         $arguments = array();

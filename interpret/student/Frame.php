@@ -28,8 +28,6 @@ class Frame{
     }
 
     public function getVariableValue($varName){
-        echo "varName: ".$varName."\n";
-        print_r($this->frame);
         if(!array_key_exists($varName, $this->frame)){
 
             echo "ERROR, variable not found\n";

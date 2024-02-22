@@ -22,6 +22,10 @@ class Variable
         return $this->type;
     }
 
+    public function getValue() {
+        return $this->value;
+    }
+    
     public function getFrame(){
         $frame = explode("@", $this->name);
         return $frame[0];
@@ -36,5 +40,6 @@ class Variable
         $this->value = $value;
     }
 
+    
     
 }
