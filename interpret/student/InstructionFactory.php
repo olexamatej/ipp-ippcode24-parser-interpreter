@@ -29,12 +29,6 @@ class Move extends Instruction{
     }
 }
 
-class Add extends Instruction{
-    public function execute() {
-
-    }
-}
-
 class Createframe extends Instruction{
     public function execute() {
         $this->frameManager->createTempFrame();
@@ -50,12 +44,6 @@ class Pushframe extends Instruction{
 class Popframe extends Instruction{
     public function execute() {
         $this->frameManager->popLocalFrame();
-    }
-}
-
-class LabelInstruction extends Instruction{
-    public function execute() {
-        // $this->labels->addLabel($this->arguments[0]->getValue(), $this->order);
     }
 }
 
@@ -120,17 +108,161 @@ class Pops extends Instruction{
     public function execute() {
         $value = $this->frameManager->popMemStack()->getValue();
 
-        $variable = new Variable($this->arguments[0]->getValue());
-        $frame = $this->frameManager->getFrameFromStr($variable->getFrame());
-        
-        $frame->setVariableValue($variable->getName(), $value);
+        $this->frameManager->saveVariableValue($this->arguments[0], $value);
     }
 }
+
+class Add extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        $result = $first_arg + $second_arg;
+        
+        $this->frameManager->saveVariableValue($this->arguments[0], $result);
+
+    }
+}
+
+
+class Sub extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        $result = $first_arg - $second_arg;
+        
+        $this->frameManager->saveVariableValue($this->arguments[0], $result);
+    }
+}
+
+class Mul extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        $result = $first_arg * $second_arg;
+        
+        $this->frameManager->saveVariableValue($this->arguments[0], $result);
+    }
+}
+
+class IDiv extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($second_arg == 0){
+            echo "ERROR, division by zero\n";
+            exit(57);
+        }
+        
+        $result = $first_arg / $second_arg;
+        
+        $this->frameManager->saveVariableValue($this->arguments[0], (int)$result);
+    }
+}
+
+class Lt extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($first_arg == 'nil' || $second_arg == 'nil'){
+            echo "ERROR, comparing with nil\n";
+            exit(53);
+        }
+
+        if($first_arg < $second_arg){
+            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+        }
+        else{
+            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+        }
+    }
+}
+
+class Gt extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($first_arg == 'nil' || $second_arg == 'nil'){
+            echo "ERROR, comparing with nil\n";
+            exit(53);
+        }
+
+        if($first_arg > $second_arg){
+            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+        }
+        else{
+            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+        }
+    }
+}
+
+class Eq extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($first_arg == $second_arg){
+            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+        }
+        else{
+            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+        }
+    }
+}
+
+class AndInstruction extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($first_arg == 'true' && $second_arg == 'true'){
+            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+        }
+        else{
+            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+        }
+    }
+}
+
+class OrInstruction extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($first_arg == 'true' || $second_arg == 'true'){
+            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+        }
+        else{
+            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+        }
+    }
+}
+
+class NotInstruction extends Instruction{
+    public function execute(){
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        
+        if($first_arg == 'true'){
+            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+        }
+        else{
+            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+        }
+    }
+}
+
+
+
+
 
 global $classDictionary;
 $classDictionary = [
     'DEFVAR' => 'IPP\Student\Defvar',
-    'ADD' => 'IPP\Student\Add',
     'MOVE' => 'IPP\Student\Move',
     'PUSHFRAME' => 'IPP\Student\Pushframe',
     'POPFRAME' => 'IPP\Student\Popframe',
@@ -143,6 +275,17 @@ $classDictionary = [
     'RETURN' => 'IPP\Student\ReturnInstruction',
     'PUSHS' => 'IPP\Student\Pushs',
     'POPS' => 'IPP\Student\Pops',
+    'ADD' => 'IPP\Student\Add',
+    'SUB' => 'IPP\Student\Sub',
+    'MUL' => 'IPP\Student\Mul',
+    'IDIV' => 'IPP\Student\IDiv',
+    'LT' => 'IPP\Student\Lt',
+    'GT' => 'IPP\Student\Gt',
+    'EQ' => 'IPP\Student\Eq',
+    'AND' => 'IPP\Student\AndInstruction',
+    'OR' => 'IPP\Student\OrInstruction',
+    'NOT' => 'IPP\Student\NotInstruction',
+
 ];
 
 // Function to create instances based on input

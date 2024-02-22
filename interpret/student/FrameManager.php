@@ -124,6 +124,12 @@ class FrameManager extends Frame{
         return $arg_value;
     }
 
+    public function saveVariableValue($symbol, $value){
+        $variable = new Variable($symbol->getValue());
+        $frame = $this->getFrameFromStr($variable->getFrame());
+        $frame->setVariableValue($variable->getName(), $value);
+    }
+
     public function pushToMemStack($value){
         $this->memStack->push($value);
     }
