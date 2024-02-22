@@ -71,18 +71,23 @@ class JumpIfEqual extends Instruction{
     public function execute() {
         $label = $this->arguments[0]->getValue();
         
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($first_arg == $second_arg){
+            $this->labels->setJump($label);
         }
+    }
+}
 
-        $a = $this->frameManager->getVariableValue($this->arguments[1]);
-
-        if($this->arguments[2]->isVar()){
-            $second_arg = new Variable($this->arguments[2]->getValue());
-            $second_arg_value = $this->frameManager->getFrameFromStr($second_arg->getFrame())->getVariableValue($second_arg->getName());
-        }
-        else{
-            $second_arg_value = $this->arguments[2]->getValue();
-        }
-        if($this->arguments[1]->getValue() == $this->arguments[2]->getValue()){
+class JumpIfNotEqual extends Instruction{
+    public function execute() {
+        $label = $this->arguments[0]->getValue();
+        
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($first_arg != $second_arg){
             $this->labels->setJump($label);
         }
     }
@@ -99,8 +104,8 @@ $classDictionary = [
     'CREATEFRAME' => 'IPP\Student\Createframe',
     'LABEL' => 'IPP\Student\LabelInstruction',
     'JUMP' => 'IPP\Student\Jump',
-    'JUMPIFEQ' => 'IPP\Student\JumpIfEqual'
-
+    'JUMPIFEQ' => 'IPP\Student\JumpIfEqual',
+    'JUMPIFNEQ' => 'IPP\Student\JumpIfNotEqual'
 ];
 
 // Function to create instances based on input

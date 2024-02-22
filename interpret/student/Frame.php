@@ -39,7 +39,7 @@ class Frame{
     public function getFrame(){
         return $this->frame;
     }
-
+    
 
     public function printFrames(){
         foreach ($this->frame as $key => $value){
