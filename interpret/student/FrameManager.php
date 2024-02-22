@@ -109,13 +109,12 @@ class FrameManager extends Frame{
     }
 
     public function getVariableValue($symbol){
-            print_r($symbol);
             if($symbol->isVar()){
                 $arg = new Variable($symbol->getValue());
                 $arg_value = $this->getFrameFromStr($arg->getFrame())->getVariableValue($arg->getName());
             }
             else{
-                $arg_value = $this->$symbol->getValue();
+                $arg_value = $symbol->getValue();
                 if($arg_value == null){
                     #TODO: ERROR
                     echo "ERROR, variable not found\n";

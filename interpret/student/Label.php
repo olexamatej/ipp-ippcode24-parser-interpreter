@@ -2,15 +2,20 @@
 
 namespace IPP\Student;
 
+use IPP\Student\Stack;
+
 class Label{
 
     protected $labels = array();
     protected ?int $jump;
+    protected Stack $calls; 
+    protected int $actual_position;
 
     public function __construct()
     {
         $this->labels = array();
         $this->jump = null;
+        $this->calls = new Stack();
     }
 
     public function addLabel($label, $order){

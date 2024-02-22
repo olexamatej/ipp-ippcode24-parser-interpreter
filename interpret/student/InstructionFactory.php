@@ -93,6 +93,12 @@ class JumpIfNotEqual extends Instruction{
     }
 }
 
+class Call extends Instruction{
+    public function execute() {
+        $this->labels->setJump($this->arguments[0]->getValue());
+        $this->frameManager->pushLocalFrame();
+    }
+}
 
 global $classDictionary;
 $classDictionary = [
@@ -105,7 +111,9 @@ $classDictionary = [
     'LABEL' => 'IPP\Student\LabelInstruction',
     'JUMP' => 'IPP\Student\Jump',
     'JUMPIFEQ' => 'IPP\Student\JumpIfEqual',
-    'JUMPIFNEQ' => 'IPP\Student\JumpIfNotEqual'
+    'JUMPIFNEQ' => 'IPP\Student\JumpIfNotEqual',
+    'CALL' => 'IPP\Student\Call',
+    'RETURN' => 'IPP\Student\ReturnInstruction',
 ];
 
 // Function to create instances based on input
