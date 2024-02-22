@@ -11,14 +11,14 @@ class FrameManager extends Frame{
     protected Frame $globalFrame;
     protected ?Frame $temporaryFrame;
     protected ?Stack $localFrame;
-    protected $labels = array();
+    protected Stack $memStack;
 
     public function __construct()
     {
         $this->globalFrame = new Frame();
         $this->localFrame = null;
         $this->temporaryFrame = null;
-        $this->labels = array();
+        $this->memStack = new Stack();
     }
 
     public function createGlobalFrame(){
@@ -122,6 +122,18 @@ class FrameManager extends Frame{
                 }
             }       
         return $arg_value;
+    }
+
+    public function pushToMemStack($value){
+        $this->memStack->push($value);
+    }
+
+    public function popMemStack(){
+        if($this->memStack->isEmpty()){
+            echo "ERROR, trying to pop empty memstack\n";
+            exit(56);
+        }
+        return $this->memStack->top();
     }
 
 }

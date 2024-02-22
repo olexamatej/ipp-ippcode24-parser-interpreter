@@ -37,7 +37,8 @@ class Interpreter extends AbstractInterpreter
         }
 
         while($isRunning){
-            echo $instructionCounter;
+            $labels->setPosition($instructionCounter);
+
             InstructionFactory($instructions[$instructionCounter], $frameManager, $labels);
             if($labels->getJump() != null){
                 $instructionCounter = $labels->getJump();
@@ -52,7 +53,7 @@ class Interpreter extends AbstractInterpreter
         
 
 
-        // print_r($frameManager->getGlobalFrame());
+        print_r($frameManager->getGlobalFrame());
         // print_r($frameManager->getLocalFrame());
 
         // $val = $this->input->readString();

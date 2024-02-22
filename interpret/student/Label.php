@@ -22,6 +22,26 @@ class Label{
         $this->labels[$label] = $order;
     }
 
+    public function setPosition($position){
+        $this->actual_position = $position;
+    }
+
+    public function addCall($position){
+        $this->calls->push($position);
+    }
+
+    public function getCall(){
+        return $this->calls->top();
+    }
+    
+    public function removeCall(){
+        $this->calls->pop();
+    }
+
+    public function getPosition(){
+        return $this->actual_position;
+    }
+
     public function setJump($label){
         if(!array_key_exists($label, $this->labels)){
             echo "ERROR, label not found\n";

@@ -95,8 +95,35 @@ class JumpIfNotEqual extends Instruction{
 
 class Call extends Instruction{
     public function execute() {
+        $this->labels->addCall($this->labels->getPosition());
         $this->labels->setJump($this->arguments[0]->getValue());
+
         $this->frameManager->pushLocalFrame();
+    }
+}
+
+class ReturnInstruction extends Instruction{
+    public function execute() {
+        $this->frameManager->popLocalFrame();
+        $this->labels->setJump($this->labels->getCall());
+        $this->labels->removeCall();
+    }
+}
+
+class Pushs extends Instruction{
+    public function execute() {
+        $this->frameManager->pushToMemStack($this->arguments[0]);
+    }
+}
+
+class Pops extends Instruction{
+    public function execute() {
+        $value = $this->frameManager->popMemStack()->getValue();
+
+        $variable = new Variable($this->arguments[0]->getValue());
+        $frame = $this->frameManager->getFrameFromStr($variable->getFrame());
+        
+        $frame->setVariableValue($variable->getName(), $value);
     }
 }
 
@@ -114,6 +141,8 @@ $classDictionary = [
     'JUMPIFNEQ' => 'IPP\Student\JumpIfNotEqual',
     'CALL' => 'IPP\Student\Call',
     'RETURN' => 'IPP\Student\ReturnInstruction',
+    'PUSHS' => 'IPP\Student\Pushs',
+    'POPS' => 'IPP\Student\Pops',
 ];
 
 // Function to create instances based on input
