@@ -38,8 +38,9 @@ class Interpreter extends AbstractInterpreter
             $instructionCounter++;
         }
         
-        
-        
+        print_r($frameManager->getGlobalFrame());
+        print_r($frameManager->getLocalFrame());
+
         // $val = $this->input->readString();
         // $dom->saveXML($this->stdout->getStream());
         // $this->stdout->writeString("stdout");

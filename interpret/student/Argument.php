@@ -21,6 +21,8 @@ class Argument
         return $this->value;
     }
 
+    
+
     public static function createArgumentsFromNodeList($nodeList) {
         $arguments = array();
 
