@@ -107,11 +107,9 @@ class Pushs extends Instruction{
 
 class Pops extends Instruction{
     public function execute() {
-        $value = $this->frameManager->popMemStack()->getValue();
-        $type = $this->frameManager->popMemStack()->getType();
+        $stackTop = $this->frameManager->popMemStack();
 
-
-        $this->frameManager->saveVariableValue($this->arguments[0], $value, $type);
+        $this->frameManager->saveVariableValue($this->arguments[0], $stackTop->getValue(), $stackTop->getType());
     }
 }
 

@@ -58,15 +58,7 @@ class Interpreter extends AbstractInterpreter
             
         }
         
-        print_r($frameManager->getGlobalFrame());
-        // print_r($frameManager->getTemporaryFrame());
-        // print_r($frameManager->getLocalFrame());
 
-        // $val = $this->input->readString();
-        // $dom->saveXML($this->stdout->getStream());
-        // $this->stdout->writeString("stdout");
-        // $this->stderr->writeString("stderr");
-        // throw new NotImplementedException;'
 
         return 0;
     }

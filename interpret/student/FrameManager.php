@@ -149,7 +149,7 @@ class FrameManager extends Frame{
     }
 
     public function pushToMemStack($value){
-        $this->memStack->push([$value]);
+        $this->memStack->push($value);
     }
 
     public function popMemStack(){
@@ -157,6 +157,7 @@ class FrameManager extends Frame{
             echo "ERROR, trying to pop empty memstack\n";
             exit(56);
         }
+        
         return $this->memStack->top();
     }
 
