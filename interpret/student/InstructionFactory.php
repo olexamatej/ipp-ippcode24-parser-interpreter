@@ -108,7 +108,6 @@ class Pushs extends Instruction{
 class Pops extends Instruction{
     public function execute() {
         $stackTop = $this->frameManager->popMemStack();
-
         $this->frameManager->saveVariableValue($this->arguments[0], $stackTop->getValue(), $stackTop->getType());
     }
 }
@@ -116,7 +115,14 @@ class Pops extends Instruction{
 class Add extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
+        if($first_arg_type != 'int' || $second_arg_type != 'int'){
+            echo "ERROR, not an integer\n";
+            exit(53);
+        }
         
         $result = $first_arg + $second_arg;
         $this->frameManager->saveVariableValue($this->arguments[0], $result, 'int');
@@ -127,8 +133,14 @@ class Add extends Instruction{
 class Sub extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
+        if($first_arg_type != 'int' || $second_arg_type != 'int'){
+            echo "ERROR, not an integer\n";
+            exit(53);
+        }
         $result = $first_arg - $second_arg;
         
         $this->frameManager->saveVariableValue($this->arguments[0], $result, 'int');
@@ -138,8 +150,14 @@ class Sub extends Instruction{
 class Mul extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
+        if($first_arg_type != 'int' || $second_arg_type != 'int'){
+            echo "ERROR, not an integer\n";
+            exit(53);
+        }
         $result = $first_arg * $second_arg;
         
         $this->frameManager->saveVariableValue($this->arguments[0], $result, 'int');
@@ -149,8 +167,14 @@ class Mul extends Instruction{
 class IDiv extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
+        if($first_arg_type != 'int' || $second_arg_type != 'int'){
+            echo "ERROR, not an integer\n";
+            exit(53);
+        }
         if($second_arg == 0){
             echo "ERROR, division by zero\n";
             exit(57);
@@ -165,10 +189,12 @@ class IDiv extends Instruction{
 class Lt extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
-        if($first_arg == 'nil' || $second_arg == 'nil'){
-            echo "ERROR, comparing with nil\n";
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
+        if($first_arg_type != $second_arg_type){
+            echo "ERROR, different types\n";
             exit(53);
         }
 
@@ -184,12 +210,15 @@ class Lt extends Instruction{
 class Gt extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
-        if($first_arg == 'nil' || $second_arg == 'nil'){
-            echo "ERROR, comparing with nil\n";
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
+        if($first_arg_type != $second_arg_type){
+            echo "ERROR, different types\n";
             exit(53);
         }
+
 
         if($first_arg > $second_arg){
             $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
@@ -203,8 +232,15 @@ class Gt extends Instruction{
 class Eq extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
+        if($first_arg_type != $second_arg_type && $first_arg_type != 'nil' && $second_arg_type != 'nil'){
+            echo "ERROR, different types\n";
+            exit(53);
+        }
+
         if($first_arg == $second_arg){
             $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
@@ -258,14 +294,14 @@ class NotInstruction extends Instruction{
 class Int2Char extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
-        
-        if(is_int($first_arg)){
-            $this->frameManager->saveVariableValue($this->arguments[0], chr($first_arg), 'string');
-        }
-        else{
+
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
+        if($first_arg_type != 'int'){
             echo "ERROR, not an integer\n";
             exit(53);
         }
+        $this->frameManager->saveVariableValue($this->arguments[0], chr($first_arg), 'string');
+        
     }
 }
 
@@ -273,12 +309,14 @@ class Stri2Int extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
-        if(!is_string($first_arg) || !is_int($second_arg)){
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
+
+        if($first_arg_type != 'string' || $second_arg_type != 'int'){
             echo "ERROR, not a string or not an integer\n";
             exit(53);
         }
-        
         if($second_arg < 0 || $second_arg >= strlen($first_arg)){
             echo "ERROR, index out of range\n";
             exit(58);
@@ -306,17 +344,23 @@ class GetChar extends Instruction{
     public function execute(){
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
+        $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
+
         if(!is_string($first_arg)){
             echo "ERROR, not a string or not an integer\n";
             exit(53);
         }
 
-        if(!is_int($second_arg)){
-            $second_arg = (int)$second_arg;
+        if($second_arg_type != 'int'){
+            echo "ERROR, not an integer\n";
+            exit(53);
         }
-        
+
         if($second_arg < 0 || $second_arg >= strlen($first_arg)){
+            echo "chybicka\n";
+            echo $first_arg."\n";
+            echo $second_arg."\n";
+            echo strlen($first_arg)."\n";
             echo "ERROR, index out of range\n";
             exit(58);
         }
@@ -409,6 +453,12 @@ class Write extends Instruction{
             $type = $this->arguments[0]->getType();
         }
         
+        if($value == null){
+            fwrite(STDERR, "Missing value\n");
+
+            exit(56);
+        }
+
         if($type == 'nil'){
             $value = '';
         }
@@ -416,6 +466,11 @@ class Write extends Instruction{
             $this->inputOutput->getOutput()->writeInt($value);
         }
         else if($type == 'string'){
+        
+            $value = preg_replace_callback('/\\\\\d{3}/', function($match) {
+                return chr((int)substr($match[0], 1));
+            }, $value);
+            
             $this->inputOutput->getOutput()->writeString($value);
         }
         else if($type == 'bool'){
@@ -519,10 +574,11 @@ $classDictionary = [
 // Function to create instances based on input
 function InstructionFactory(Instruction $instruction, FrameManager $frameManager, Label $labels, InputOutput $inputOutputManager) {
     global $classDictionary;
+    $instructionName = strtoupper($instruction->getOpcode());
 
-    if (is_array($classDictionary) && array_key_exists($instruction->getOpcode(), $classDictionary)) {
-        $className = $classDictionary[$instruction->getOpcode()];
-        $instance = new $className($instruction->getOpcode(), $instruction->getOrder(), $instruction->getArguments(), $frameManager, $labels, $inputOutputManager);
+    if (is_array($classDictionary) && array_key_exists($instructionName, $classDictionary)) {
+        $className = $classDictionary[$instructionName];
+        $instance = new $className($instructionName, $instruction->getOrder(), $instruction->getArguments(), $frameManager, $labels, $inputOutputManager);
         $instance->execute();
       
     }

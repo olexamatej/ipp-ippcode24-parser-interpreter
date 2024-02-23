@@ -112,9 +112,11 @@ class FrameManager extends Frame{
             if($symbol->isVar()){
                 $arg = new Variable($symbol->getValue());
                 $arg_value = $this->getFrameFromStr($arg->getFrame())->getVariableValue($arg->getName());
+                $arg_type = $this->getFrameFromStr($arg->getFrame())->getVariableType($arg->getName());
             }
             else{
                 $arg_value = $symbol->getValue();
+                $arg_type = $symbol->getType();
                 if($arg_value == null){
                     #TODO: ERROR
                     echo "ERROR, variable not found\n";
@@ -157,8 +159,9 @@ class FrameManager extends Frame{
             echo "ERROR, trying to pop empty memstack\n";
             exit(56);
         }
-        
-        return $this->memStack->top();
+        $value_to_return = $this->memStack->top();
+        $this->memStack->pop();
+        return $value_to_return;
     }
 
 }

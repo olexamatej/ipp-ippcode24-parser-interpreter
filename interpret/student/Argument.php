@@ -35,8 +35,29 @@ class Argument
             }
 
             $type = $argument->getAttribute('type');
-            $value = $argument->nodeValue;
+            $value = trim($argument->nodeValue);
+            
+            if($type == "string"){
+                if (strpos($value, ' ') !== false) {
+                    echo "The string contains whitespace.\n";
+                    exit(58);
+                }
+                if (strpos($value, '\\') !== false) {
+                    if (!preg_match('/\\\\\d{3}/', $value)) {
+                        echo "Illegal character.\n";
+                        exit(58);
+                    }
+                }
+                
+                if (strpos($value, '#') !== false) {
+                    echo "The string contains octothorpe (hash) character."."\n";
+                    exit(58);
+                }
+            }
+
             $arguments[] = new Argument($type, $value);
+
+
         }
 
         return $arguments;

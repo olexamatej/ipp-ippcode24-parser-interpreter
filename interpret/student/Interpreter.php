@@ -5,10 +5,7 @@ namespace IPP\Student;
 use IPP\Core\AbstractInterpreter;
 use IPP\Core\Exception\NotImplementedException;
 use IPP\Student\Instruction;
-use IPP\Student\Argument;
-use IPP\Student\InstructionFactory;
 use IPP\Student\FrameManager;
-use IPP\Student\Labels;
 use IPP\Student\InputOutput;
 
 
@@ -29,6 +26,7 @@ class Interpreter extends AbstractInterpreter
         $dom = $this->source->getDOMDocument();
         $instructionXML = $dom->getElementsByTagName('instruction');
         
+
         $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager, $labels, $inputOutputManager);
         
         $isRunning = true;
@@ -58,7 +56,6 @@ class Interpreter extends AbstractInterpreter
             
         }
         
-
 
         return 0;
     }
