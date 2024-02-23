@@ -38,6 +38,7 @@ class Argument
             $value = trim($argument->nodeValue);
             
             if($type == "string"){
+                
                 if (strpos($value, ' ') !== false) {
                     echo "The string contains whitespace.\n";
                     exit(58);
@@ -52,6 +53,9 @@ class Argument
                 if (strpos($value, '#') !== false) {
                     echo "The string contains octothorpe (hash) character."."\n";
                     exit(58);
+                }
+                if($value == null){
+                    $value = '';
                 }
             }
 

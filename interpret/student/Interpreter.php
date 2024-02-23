@@ -29,9 +29,17 @@ class Interpreter extends AbstractInterpreter
 
         $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager, $labels, $inputOutputManager);
         
+
+        for ($i = 1; $i < count($instructions); $i++) {
+            if ($instructions[$i - 1]->getOrder() > $instructions[$i]->getOrder()) {
+                echo "ERROR: Instructions are not sorted\n";
+                exit(32); 
+            }
+        }
+
         $isRunning = true;
         $instructionCounter = 0;
-        
+
         for($i = 0; $i < count($instructions); $i++){
             if($instructions[$i]->getOpcode() == 'LABEL'){
                 $labels->addLabel($instructions[$i]->getArguments()[0]->getValue(), $i);

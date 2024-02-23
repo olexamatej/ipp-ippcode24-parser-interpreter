@@ -453,9 +453,8 @@ class Write extends Instruction{
             $type = $this->arguments[0]->getType();
         }
         
-        if($value == null){
+        if($value === null){
             fwrite(STDERR, "Missing value\n");
-
             exit(56);
         }
 
