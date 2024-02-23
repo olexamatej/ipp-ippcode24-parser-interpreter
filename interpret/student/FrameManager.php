@@ -130,8 +130,8 @@ class FrameManager extends Frame{
             $arg_type = $this->getFrameFromStr($arg->getFrame())->getVariableType($arg->getName());
         }
         else{
-            $arg_value = $symbol->getType();
-            if($arg_value == null){
+            $arg_type = $symbol->getType();
+            if($arg_type == null){
                 #TODO: ERROR
                 echo "ERROR, variable not found\n";
                 exit(54);

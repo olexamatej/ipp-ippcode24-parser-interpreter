@@ -423,8 +423,61 @@ class Write extends Instruction{
         else if($type == 'bool'){
             $this->inputOutput->getOutput()->writeBool($value);
         }
-        
     }
+}
+
+class DPrint extends Instruction{
+    public function execute(){
+        if($this->arguments[0]->getType() == 'var'){
+            $value = $this->frameManager->getVariableValue($this->arguments[0]);
+            $type = $this->frameManager->getVariableType($this->arguments[0]);
+        }
+        else{
+            $value = $this->arguments[0]->getValue();
+            $type = $this->arguments[0]->getType();
+        }
+        
+        if($type == 'nil'){
+            $value = '';
+        }
+        if($type == 'int'){
+            fwrite(STDERR, $value."\n");
+        }
+        else if($type == 'string'){
+            fwrite(STDERR, $value."\n");
+        }
+        else if($type == 'bool'){
+            if($value == 'true'){
+                fwrite(STDERR, "true"."\n");
+            }
+            else{
+                fwrite(STDERR, "false"."\n");
+            }
+        }
+    }
+}
+
+class BreakInstruction extends Instruction{
+    public function execute(){
+        fwrite(STDERR, "momentalne sme na instrukcii cislo ".$this->order."\n");
+        $this->frameManager->printFrames();
+    }
+}
+
+class ExitInstruction extends Instruction{
+    public function execute(){
+        $exit_code = $this->frameManager->getVariableValue($this->arguments[0]);
+        if($this->frameManager->getVariableType($this->arguments[0]) != 'int'){
+            echo "ERROR, not an integer\n";
+            exit(53);
+        }
+        if($exit_code < 0 || $exit_code > 49){
+            echo "ERROR, exit code out of range\n";
+            exit(57);
+        }
+        exit($exit_code);
+    }
+
 }
 
 
@@ -461,7 +514,8 @@ $classDictionary = [
     'READ' => 'IPP\Student\Read',
     'WRITE' => 'IPP\Student\Write',
     'DPRINT' => 'IPP\Student\DPrint',
-    'BREAK' => 'IPP\Student\Break'
+    'BREAK' => 'IPP\Student\BreakInstruction',
+    'EXIT' => 'IPP\Student\ExitInstruction'
 ];
 
 // Function to create instances based on input
