@@ -9,6 +9,8 @@ use IPP\Student\Argument;
 use IPP\Student\InstructionFactory;
 use IPP\Student\FrameManager;
 use IPP\Student\Labels;
+use IPP\Student\InputOutput;
+
 
 require_once 'InstructionFactory.php';
 
@@ -21,11 +23,13 @@ class Interpreter extends AbstractInterpreter
         
         $frameManager = new FrameManager();
         $labels = new Label();
+        $inputOutputManager = new InputOutput($this->input, $this->stdout);
+
 
         $dom = $this->source->getDOMDocument();
         $instructionXML = $dom->getElementsByTagName('instruction');
         
-        $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager, $labels);
+        $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager, $labels, $inputOutputManager);
         
         $isRunning = true;
         $instructionCounter = 0;
@@ -39,7 +43,7 @@ class Interpreter extends AbstractInterpreter
         while($isRunning){
             $labels->setPosition($instructionCounter);
 
-            InstructionFactory($instructions[$instructionCounter], $frameManager, $labels);
+            InstructionFactory($instructions[$instructionCounter], $frameManager, $labels, $inputOutputManager);
             if($labels->getJump() != null){
                 $instructionCounter = $labels->getJump();
                 // echo "jumping to ".$instructionCounter."\n";
@@ -54,8 +58,8 @@ class Interpreter extends AbstractInterpreter
             
         }
         
-
-        print_r($frameManager->getTemporaryFrame());
+        print_r($frameManager->getGlobalFrame());
+        // print_r($frameManager->getTemporaryFrame());
         // print_r($frameManager->getLocalFrame());
 
         // $val = $this->input->readString();

@@ -7,6 +7,7 @@ use IPP\Student\FrameManager;
 use IPP\Student\Frame;
 use IPP\Student\Argument;
 
+
 class Defvar extends Instruction{
 
     public function execute() {        
@@ -335,7 +336,7 @@ class Setchar extends Instruction{
         if(!is_string($string)){
             echo "ERROR, not a string\n";
             exit(53);
-        
+        }
         
         if(!is_int($first_arg)){
             $first_arg = (int)$first_arg;
@@ -361,11 +362,70 @@ class Type extends Instruction{
             return;
         }
 
-        // $this->frameManager->saveVariableValue($this->arguments[0], $this->frameManager->getVariableValue($first_arg)->getType());
-
+        $type = $this->frameManager->getVariableType($first_arg);
+        $this->frameManager->saveVariableValue($this->arguments[0], $type, 'string');
     }
 }
 
+class Read extends Instruction{
+    public function execute(){
+        if($this->arguments[0]->getType() != 'var'){
+            echo "ERROR, not a variable\n";
+            exit(53);
+        }
+
+        if($this->arguments[1]->getValue() == 'int'){
+            $type = 'int';
+            $input = $this->inputOutput->getInput()->readInt();
+        }
+        else if($this->arguments[1]->getValue() == 'string'){
+            $type = 'string';
+            $input = $this->inputOutput->getInput()->readString();
+        }
+        else if($this->arguments[1]->getValue() == 'bool'){
+            $type = 'bool';
+            $input = $this->inputOutput->getInput()->readBool();    
+        }
+        else{
+            echo "ERROR, not a type\n";
+            exit(53);
+        }
+        if($input == null){
+            $input = 'nil';
+            $type = 'nil';
+        }
+        
+        $this->frameManager->saveVariableValue($this->arguments[0], $input, $type);
+        
+    }
+}
+
+class Write extends Instruction{
+    public function execute(){
+        if($this->arguments[0]->getType() == 'var'){
+            $value = $this->frameManager->getVariableValue($this->arguments[0]);
+            $type = $this->frameManager->getVariableType($this->arguments[0]);
+        }
+        else{
+            $value = $this->arguments[0]->getValue();
+            $type = $this->arguments[0]->getType();
+        }
+        
+        if($type == 'nil'){
+            $value = '';
+        }
+        if($type == 'int'){
+            $this->inputOutput->getOutput()->writeInt($value);
+        }
+        else if($type == 'string'){
+            $this->inputOutput->getOutput()->writeString($value);
+        }
+        else if($type == 'bool'){
+            $this->inputOutput->getOutput()->writeBool($value);
+        }
+        
+    }
+}
 
 
 global $classDictionary;
@@ -398,16 +458,19 @@ $classDictionary = [
     'GETCHAR' => 'IPP\Student\GetChar',
     'SETCHAR' => 'IPP\Student\SetChar',
     'TYPE' => 'IPP\Student\Type',
-
+    'READ' => 'IPP\Student\Read',
+    'WRITE' => 'IPP\Student\Write',
+    'DPRINT' => 'IPP\Student\DPrint',
+    'BREAK' => 'IPP\Student\Break'
 ];
 
 // Function to create instances based on input
-function InstructionFactory(Instruction $instruction, FrameManager $frameManager, Label $labels) {
+function InstructionFactory(Instruction $instruction, FrameManager $frameManager, Label $labels, InputOutput $inputOutputManager) {
     global $classDictionary;
 
     if (is_array($classDictionary) && array_key_exists($instruction->getOpcode(), $classDictionary)) {
         $className = $classDictionary[$instruction->getOpcode()];
-        $instance = new $className($instruction->getOpcode(), $instruction->getOrder(), $instruction->getArguments(), $frameManager, $labels);
+        $instance = new $className($instruction->getOpcode(), $instruction->getOrder(), $instruction->getArguments(), $frameManager, $labels, $inputOutputManager);
         $instance->execute();
       
     }
