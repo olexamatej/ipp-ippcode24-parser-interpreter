@@ -42,18 +42,20 @@ class Interpreter extends AbstractInterpreter
             InstructionFactory($instructions[$instructionCounter], $frameManager, $labels);
             if($labels->getJump() != null){
                 $instructionCounter = $labels->getJump();
-                echo "jumping to ".$instructionCounter."\n";
+                // echo "jumping to ".$instructionCounter."\n";
+                $labels->removeJump();
             }
             if($instructionCounter == count($instructions)-1){
                 $isRunning = false;
             }
             $instructionCounter++;
+            // echo "instruction counter: ".$instructionCounter."\n";
+            // sleep(1);
             
         }
         
 
-
-        print_r($frameManager->getGlobalFrame());
+        print_r($frameManager->getTemporaryFrame());
         // print_r($frameManager->getLocalFrame());
 
         // $val = $this->input->readString();

@@ -5,6 +5,7 @@ namespace IPP\Student;
 use IPP\Student\Instruction;
 use IPP\Student\FrameManager;
 use IPP\Student\Frame;
+use IPP\Student\Argument;
 
 class Defvar extends Instruction{
 
@@ -13,6 +14,7 @@ class Defvar extends Instruction{
         $this->frameManager->addVariableToFrame($variable);
     }
 }
+
 class Move extends Instruction{
     public function execute() {
         $variable = new Variable($this->arguments[0]->getValue());
@@ -21,10 +23,10 @@ class Move extends Instruction{
         if($this->arguments[1]->isVar()){
             $second_arg = new Variable($this->arguments[1]->getValue());
             $second_arg_frame = $this->frameManager->getFrameFromStr($second_arg->getFrame());
-            $frame->setVariableValue($variable->getName(), $second_arg_frame->getVariableValue($second_arg->getName()));
+            $frame->setVariableValue($variable->getName(), $second_arg_frame->getVariableValue($second_arg->getName()), $second_arg_frame->getVariableType($second_arg->getName()));
         }
         else{
-            $frame->setVariableValue($variable->getName(), $this->arguments[1]->getValue());
+            $frame->setVariableValue($variable->getName(), $this->arguments[1]->getValue(), $this->arguments[1]->getType());
         }
     }
 }
@@ -51,7 +53,6 @@ class Jump extends Instruction{
     public function execute() {
         $jumpTo = $this->arguments[0]->getValue();
         $this->labels->setJump($jumpTo);
-        // echo "jumping to ".$this->labels->getLabel($this->arguments[0]->getValue())."\n";
     }
 }
 
@@ -61,7 +62,6 @@ class JumpIfEqual extends Instruction{
         
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
         if($first_arg == $second_arg){
             $this->labels->setJump($label);
         }
@@ -107,8 +107,10 @@ class Pushs extends Instruction{
 class Pops extends Instruction{
     public function execute() {
         $value = $this->frameManager->popMemStack()->getValue();
+        $type = $this->frameManager->popMemStack()->getType();
 
-        $this->frameManager->saveVariableValue($this->arguments[0], $value);
+
+        $this->frameManager->saveVariableValue($this->arguments[0], $value, $type);
     }
 }
 
@@ -118,12 +120,10 @@ class Add extends Instruction{
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         
         $result = $first_arg + $second_arg;
-        
-        $this->frameManager->saveVariableValue($this->arguments[0], $result);
+        $this->frameManager->saveVariableValue($this->arguments[0], $result, 'int');
 
     }
 }
-
 
 class Sub extends Instruction{
     public function execute(){
@@ -132,7 +132,7 @@ class Sub extends Instruction{
         
         $result = $first_arg - $second_arg;
         
-        $this->frameManager->saveVariableValue($this->arguments[0], $result);
+        $this->frameManager->saveVariableValue($this->arguments[0], $result, 'int');
     }
 }
 
@@ -143,7 +143,7 @@ class Mul extends Instruction{
         
         $result = $first_arg * $second_arg;
         
-        $this->frameManager->saveVariableValue($this->arguments[0], $result);
+        $this->frameManager->saveVariableValue($this->arguments[0], $result, 'int');
     }
 }
 
@@ -159,7 +159,7 @@ class IDiv extends Instruction{
         
         $result = $first_arg / $second_arg;
         
-        $this->frameManager->saveVariableValue($this->arguments[0], (int)$result);
+        $this->frameManager->saveVariableValue($this->arguments[0], (int)$result, 'int');
     }
 }
 
@@ -174,10 +174,10 @@ class Lt extends Instruction{
         }
 
         if($first_arg < $second_arg){
-            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+            $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
         else{
-            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+            $this->frameManager->saveVariableValue($this->arguments[0], "false", 'bool');
         }
     }
 }
@@ -193,10 +193,10 @@ class Gt extends Instruction{
         }
 
         if($first_arg > $second_arg){
-            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+            $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
         else{
-            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+            $this->frameManager->saveVariableValue($this->arguments[0], "false", 'bool');
         }
     }
 }
@@ -207,10 +207,10 @@ class Eq extends Instruction{
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         
         if($first_arg == $second_arg){
-            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+            $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
         else{
-            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+            $this->frameManager->saveVariableValue($this->arguments[0], "false", 'bool');
         }
     }
 }
@@ -221,10 +221,10 @@ class AndInstruction extends Instruction{
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         
         if($first_arg == 'true' && $second_arg == 'true'){
-            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+            $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
         else{
-            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+            $this->frameManager->saveVariableValue($this->arguments[0], "false", 'bool');
         }
     }
 }
@@ -235,10 +235,10 @@ class OrInstruction extends Instruction{
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         
         if($first_arg == 'true' || $second_arg == 'true'){
-            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+            $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
         else{
-            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+            $this->frameManager->saveVariableValue($this->arguments[0], "false", 'bool');
         }
     }
 }
@@ -248,10 +248,10 @@ class NotInstruction extends Instruction{
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         
         if($first_arg == 'true'){
-            $this->frameManager->saveVariableValue($this->arguments[0], "false");
+            $this->frameManager->saveVariableValue($this->arguments[0], "false", 'bool');
         }
         else{
-            $this->frameManager->saveVariableValue($this->arguments[0], "true");
+            $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
     }
 }
@@ -261,7 +261,7 @@ class Int2Char extends Instruction{
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         
         if(is_int($first_arg)){
-            $this->frameManager->saveVariableValue($this->arguments[0], chr($first_arg));
+            $this->frameManager->saveVariableValue($this->arguments[0], chr($first_arg), 'string');
         }
         else{
             echo "ERROR, not an integer\n";
@@ -285,7 +285,7 @@ class Stri2Int extends Instruction{
             exit(58);
         }
         
-        $this->frameManager->saveVariableValue($this->arguments[0], ord($first_arg[$second_arg]));
+        $this->frameManager->saveVariableValue($this->arguments[0], ord($first_arg[$second_arg]), 'int');
     }
 }
 
@@ -299,7 +299,7 @@ class Concat extends Instruction{
             exit(53);
         }
         
-        $this->frameManager->saveVariableValue($this->arguments[0], $first_arg.$second_arg);
+        $this->frameManager->saveVariableValue($this->arguments[0], $first_arg.$second_arg, 'string');
     }
 }
 
@@ -322,7 +322,7 @@ class GetChar extends Instruction{
             exit(58);
         }
         
-        $this->frameManager->saveVariableValue($this->arguments[0], $first_arg[$second_arg]);
+        $this->frameManager->saveVariableValue($this->arguments[0], $first_arg[$second_arg], 'string');
     }
 }
 
@@ -335,7 +335,7 @@ class Setchar extends Instruction{
         if(!is_string($string)){
             echo "ERROR, not a string\n";
             exit(53);
-        }
+        
         
         if(!is_int($first_arg)){
             $first_arg = (int)$first_arg;
@@ -348,10 +348,23 @@ class Setchar extends Instruction{
         
         $string[$first_arg] = $second_arg[0];
 
-        $this->frameManager->saveVariableValue($this->arguments[0], $string);
+        $this->frameManager->saveVariableValue($this->arguments[0], $string, 'string');
     }
 }
 
+class Type extends Instruction{
+    public function execute(){
+
+        $first_arg = $this->arguments[1];
+        if(!$first_arg->isVar()){
+            $this->frameManager->saveVariableValue($this->arguments[0],  $first_arg->getType(), 'string');
+            return;
+        }
+
+        // $this->frameManager->saveVariableValue($this->arguments[0], $this->frameManager->getVariableValue($first_arg)->getType());
+
+    }
+}
 
 
 
@@ -362,7 +375,6 @@ $classDictionary = [
     'PUSHFRAME' => 'IPP\Student\Pushframe',
     'POPFRAME' => 'IPP\Student\Popframe',
     'CREATEFRAME' => 'IPP\Student\Createframe',
-    'LABEL' => 'IPP\Student\LabelInstruction',
     'JUMP' => 'IPP\Student\Jump',
     'JUMPIFEQ' => 'IPP\Student\JumpIfEqual',
     'JUMPIFNEQ' => 'IPP\Student\JumpIfNotEqual',

@@ -53,6 +53,9 @@ class Label{
     public function getJump(){
         return $this->jump;
     }
+    public function removeJump(){
+        $this->jump = null;
+    }
 
     public function printLabels(){
         foreach ($this->labels as $key => $value){

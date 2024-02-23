@@ -15,16 +15,27 @@ class Frame{
     }
 
     public function createVariable(Variable $variable){
-        $this->frame[$variable->getName()] = null;
-
+        if(array_key_exists($variable->getName(), $this->frame)){
+            echo "ERROR, variable already exists\n";
+            exit(52);
+        }
+        $this->frame[$variable->getName()] = [$variable->getValue(), $variable->getType()];
     }
 
-    public function setVariableValue($varName, $value){
+    public function setVariableValue($varName, $value, $type){
         if(!array_key_exists($varName, $this->frame)){
             echo "ERROR, variable not found\n";
             exit(54);
         }
-        $this->frame[$varName] = $value;
+        $this->frame[$varName] = [$value, $type];
+    }
+
+    public function getVariableType($varName){
+        if(!array_key_exists($varName, $this->frame)){
+            echo "ERROR, variable not found\n";
+            exit(54);
+        }
+        return $this->frame[$varName][1];
     }
 
     public function getVariableValue($varName){
@@ -33,7 +44,7 @@ class Frame{
             echo "ERROR, variable not found\n";
             exit(54);
         }
-        return $this->frame[$varName];
+        return $this->frame[$varName][0];
     }
 
     public function getFrame(){

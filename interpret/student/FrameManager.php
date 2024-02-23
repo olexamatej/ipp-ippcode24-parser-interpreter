@@ -124,14 +124,32 @@ class FrameManager extends Frame{
         return $arg_value;
     }
 
-    public function saveVariableValue(Argument $symbol, $value){
+    public function getVariableType($symbol){
+        if($symbol->isVar()){
+            $arg = new Variable($symbol->getValue());
+            $arg_type = $this->getFrameFromStr($arg->getFrame())->getVariableType($arg->getName());
+        }
+        else{
+            $arg_value = $symbol->getType();
+            if($arg_value == null){
+                #TODO: ERROR
+                echo "ERROR, variable not found\n";
+                exit(54);
+            }
+        }       
+    return $arg_type;
+}
+
+
+    public function saveVariableValue(Argument $symbol, $value, $type){
         $variable = new Variable($symbol->getValue());
         $frame = $this->getFrameFromStr($variable->getFrame());
-        $frame->setVariableValue($variable->getName(), $value);
+        $frame->setVariableValue($variable->getName(), $value, $type);
+
     }
 
     public function pushToMemStack($value){
-        $this->memStack->push($value);
+        $this->memStack->push([$value]);
     }
 
     public function popMemStack(){
