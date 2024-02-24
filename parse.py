@@ -169,18 +169,6 @@ Instructions = {
     "BREAK": check_zero_args,
 }
 
-def check_types(optype, arguments):
-    if optype not in ["ADD", "SUB", "MUL", "IDIV", "LT", "GT", "EQ", "AND", "OR"]:
-        return
-    if optype in ["ADD","SUB","MUL","IDIV"] and (arguments[1] not in ["int", "var"] or arguments[2] not in ["int", "var"]): 
-        lex_syn_error()    
-    if optype in ["LT","GT","EQ","AND","OR"]:
-        if not (arguments[1] == "var" or arguments[2] == "var") and arguments[1] != arguments[2]:
-            lex_syn_error()
-    if optype in ["AND","OR"] and arguments[0] not in ["bool", "var"] and arguments[1] not in ["bool", "var"]:
-        lex_syn_error()
-    return
-
 def create_xml_tree():
     root = ET.Element("program")
     root.set("language", "IPPcode24")
@@ -195,8 +183,15 @@ def create_xml_tree():
         instruction.set("order", str(order))
         instruction.set("opcode", opcode)
 
+        if opcode == ".IPPCODE24":
+            print("Header already defined", file=sys.stderr)
+            exit(23)
+
+        if opcode not in Instructions:
+            print("Unknown opcode", file=sys.stderr)
+            exit(22)
+
         arguments = Instructions[opcode](args)
-        check_types(opcode, arguments)
 
         for i in range(len(arguments)):
             arg = ET.SubElement(instruction, "arg" + str(i+1))
