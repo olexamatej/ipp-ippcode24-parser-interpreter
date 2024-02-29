@@ -21,15 +21,15 @@ class FrameManager extends Frame{
         $this->memStack = new Stack();
     }
 
-    public function createGlobalFrame(){
+    public function createGlobalFrame():void{
         $this->localFrame = new Stack();
     }
 
-    public function createTempFrame(){
+    public function createTempFrame():void{
         $this->temporaryFrame = new Frame();
     }
 
-    public function pushLocalFrame(){
+    public function pushLocalFrame():void{
         if(is_null($this->temporaryFrame)){
             //TODO: ERROR
             echo "ERROR, frame was not created before pushing\n";
@@ -42,8 +42,8 @@ class FrameManager extends Frame{
         $this->temporaryFrame = null;
     }
 
-    public function popLocalFrame(){
-        if($this->localFrame->isEmpty()){
+    public function popLocalFrame():void{
+        if($this->localFrame === null){
             echo "ERROR, trying to pop empty LF\n";
             exit(55);
         }
@@ -53,19 +53,19 @@ class FrameManager extends Frame{
     }
 
     //debugging functions
-    public function getGlobalFrame(){
+    public function getGlobalFrame():Frame{
         return $this->globalFrame;
     }
 
-    public function getTemporaryFrame(){
+    public function getTemporaryFrame():?Frame{
         return $this->temporaryFrame;
     }
 
-    public function getLocalFrame(){
+    public function getLocalFrame():?Stack{
         return $this->localFrame;
     }
 
-    public function getFrameFromStr($frame){
+    public function getFrameFromStr(string $frame):mixed{
         if($frame == "GF"){
             return $this->globalFrame;
         }
@@ -73,33 +73,49 @@ class FrameManager extends Frame{
             return $this->temporaryFrame;
         }
         else if($frame == "LF"){
+            if($this->localFrame === null){
+                exit(56);
+            }
             return $this->localFrame->top();
+        }
+        else{
+            exit(56);
         }
     }
 
-    public function checkEmptyTF(){
+    public function checkEmptyTF():void{
         if(is_null($this->temporaryFrame)){
             echo "ERROR, non-existing TF\n";
             exit(55);
         }
     }
 
-    public function checkNullLF(){
+    public function checkNullLF():void{
         if(is_null($this->localFrame)){
             echo "ERROR, non-existing LF\n";
             exit(55);
         }
     }
 
-    public function addVariableToFrame(Variable $variable){
+    public function addVariableToFrame(Variable $variable):void{
         
+        if($variable == null){
+            exit(56);
+        }
         $frame = $variable->getFrame();
 
+        if($frame == null){
+            exit(56);
+        }
+        
         if($frame == "GF"){
             $this->globalFrame->createVariable($variable);
         }
         else if($frame == "TF"){
             $this->checkEmptyTF();
+            if($this->getTemporaryFrame() === null){
+                exit(56);
+            }
             $this->temporaryFrame->createVariable($variable);
         }
         else if($frame == "LF"){
@@ -108,7 +124,7 @@ class FrameManager extends Frame{
         }
     }
 
-    public function getVariableValue($symbol){
+    public function getVariableValue(mixed $symbol):?string{
             if($symbol->isVar()){
                 $arg = new Variable($symbol->getValue());
                 $arg_value = $this->getFrameFromStr($arg->getFrame())->getVariableValue($arg->getName());
@@ -126,7 +142,7 @@ class FrameManager extends Frame{
         return $arg_value;
     }
 
-    public function getVariableType($symbol){
+    public function getVariableType(mixed $symbol):string{
         if($symbol->isVar()){
             $arg = new Variable($symbol->getValue());
             $arg_type = $this->getFrameFromStr($arg->getFrame())->getVariableType($arg->getName());
@@ -143,18 +159,18 @@ class FrameManager extends Frame{
 }
 
 
-    public function saveVariableValue(Argument $symbol, $value, $type){
+    public function saveVariableValue(object $symbol, string $value, string $type):void{
         $variable = new Variable($symbol->getValue());
         $frame = $this->getFrameFromStr($variable->getFrame());
         $frame->setVariableValue($variable->getName(), $value, $type);
 
     }
 
-    public function pushToMemStack($value){
+    public function pushToMemStack(Argument $value):void{
         $this->memStack->push($value);
     }
 
-    public function popMemStack(){
+    public function popMemStack(): Argument{
         if($this->memStack->isEmpty()){
             echo "ERROR, trying to pop empty memstack\n";
             exit(56);
