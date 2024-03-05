@@ -22,14 +22,24 @@ class Interpreter extends AbstractInterpreter
         $labels = new Label();
         $inputOutputManager = new InputOutput($this->input, $this->stdout);
 
-
         $dom = $this->source->getDOMDocument();
+
         $instructionXML = $dom->getElementsByTagName('instruction');
         
+        if ($dom->documentElement->nodeName != 'program') {
+            echo "Invalid XML root element.\n";
+            exit(32);
+        }
+
+        foreach ($dom->childNodes[0]->childNodes as $child) {
+            if ($child->nodeType === XML_ELEMENT_NODE && $child->nodeName !== 'instruction') {
+                echo "Invalid XML element.\n";
+                exit(32);
+            }
+        }
 
         $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager, $labels, $inputOutputManager);
         
-
         for ($i = 1; $i < count($instructions); $i++) {
             if ($instructions[$i - 1]->getOrder() > $instructions[$i]->getOrder()) {
                 echo "ERROR: Instructions are not sorted\n";
@@ -39,6 +49,7 @@ class Interpreter extends AbstractInterpreter
 
         $isRunning = true;
         $instructionCounter = 0;
+
 
         for($i = 0; $i < count($instructions); $i++){
             if($instructions[$i]->getOpcode() == 'LABEL'){

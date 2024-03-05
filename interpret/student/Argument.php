@@ -29,10 +29,22 @@ class Argument
     public static function createArgumentsFromNodeList($nodeList) {
         $arguments = array();
 
+        $counter = 1;
+        $orderCheck = strval("arg".$counter);        
+
         foreach ($nodeList as $argument) {
             if ($argument->nodeType == XML_TEXT_NODE) {
                 continue;
             }
+            
+            if($argument->nodeName != $orderCheck){
+                echo $argument->nodeName . " " . $orderCheck . "\n";
+                echo "Invalid order of arguments.\n";
+                exit(32);
+            }
+            $counter++;
+            $orderCheck = strval("arg".$counter);        
+
 
             $type = $argument->getAttribute('type');
             $value = trim($argument->nodeValue);

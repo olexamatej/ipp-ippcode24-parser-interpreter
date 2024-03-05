@@ -211,6 +211,11 @@ def remove_prefix(arg):
     return arg
 
 def main():
+
+    if(sys.argv[1] == '--help'):
+        print("Usage: python3 parse.py < input_file > output_file")
+        sys.exit(0)
+
     check_header()
     try:
         root = create_xml_tree()    

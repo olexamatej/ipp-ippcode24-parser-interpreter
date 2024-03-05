@@ -123,6 +123,7 @@ class Add extends Instruction{
             echo "ERROR, not an integer\n";
             exit(53);
         }
+    
         
         $result = $first_arg + $second_arg;
         $this->frameManager->saveVariableValue($this->arguments[0], $result, 'int');
@@ -582,6 +583,7 @@ function InstructionFactory(Instruction $instruction, FrameManager $frameManager
       
     }
     else {
-        return null; // Or handle the case when input doesn't match any class
+        echo "Invalid instruction\n";
+        exit(32);
     }
 }

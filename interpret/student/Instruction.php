@@ -34,8 +34,24 @@ class Instruction
     
     public static function createInstructionsFromXML($instructionXML, $frameManager, $labels, $inputOutput) {
         $instructions = array();
-
+        $instructionCounter = 1;
         foreach ($instructionXML as $instruction) {
+
+            if($instruction->nodeName != 'instruction'){
+                echo "Invalid XML element.\n";
+                exit(32);
+            }
+            
+            if($instruction->getAttribute('opcode') == ""){
+                echo "Invalid opcode.\n";
+                exit(32);
+            }
+
+            if($instruction->getAttribute('order') != $instructionCounter){
+                echo "Invalid order of instructions.\n";
+                exit(32);
+            }
+            $instructionCounter++;
             $opcode = $instruction->getAttribute('opcode');
             $order = $instruction->getAttribute('order');
             
