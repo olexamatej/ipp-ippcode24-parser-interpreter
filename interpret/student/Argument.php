@@ -5,28 +5,28 @@ namespace IPP\Student;
 
 class Argument
 {
-    protected $type;
-    protected $value;
+    protected string $type;
+    protected string $value;
 
-    public function __construct($type, $value) {
+    public function __construct(string $type, string $value) {
         $this->type = $type;
         $this->value = $value;
     }
 
-    public function getType() {
+    public function getType(): string{
         return $this->type;
     }
 
-    public function getValue() {
+    public function getValue(): string{
         return $this->value;
     }
 
-    public function isVar(){
+    public function isVar(): bool{
         return $this->type == 'var';
     }
 
 
-    public static function createArgumentsFromNodeList($nodeList) {
+    public static function createArgumentsFromNodeList(mixed $nodeList): mixed{
         $arguments = array();
 
         $counter = 1;

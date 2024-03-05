@@ -7,14 +7,14 @@ use IPP\Student\Variable;
 
 
 class Frame{
-    protected $frame = array();
+    protected mixed $frame;
 
     public function __construct()
     {
         $this->frame = array();
     }
 
-    public function createVariable(Variable $variable){
+    public function createVariable(Variable $variable):void {
         if(array_key_exists($variable->getName(), $this->frame)){
             echo "ERROR, variable already exists\n";
             exit(52);
@@ -22,7 +22,7 @@ class Frame{
         $this->frame[$variable->getName()] = [$variable->getValue(), $variable->getType()];
     }
 
-    public function setVariableValue($varName, $value, $type){
+    public function setVariableValue(string $varName, string $value,string $type):void{
         if(!array_key_exists($varName, $this->frame)){
             echo "ERROR, variable not found\n";
             exit(54);
@@ -30,7 +30,7 @@ class Frame{
         $this->frame[$varName] = [$value, $type];
     }
 
-    public function getVariableType($varName){
+    public function getVariableType(string $varName): string{
         if(!array_key_exists($varName, $this->frame)){
             echo "ERROR, variable not found\n";
             exit(54);
@@ -38,7 +38,7 @@ class Frame{
         return $this->frame[$varName][1];
     }
 
-    public function getVariableValue($varName){
+    public function getVariableValue(string $varName):?string{
         if(!array_key_exists($varName, $this->frame)){
 
             echo "ERROR, variable not found\n";
@@ -47,12 +47,12 @@ class Frame{
         return $this->frame[$varName][0];
     }
 
-    public function getFrame(){
+    public function getFrame(): Frame{
         return $this->frame;
     }
     
 
-    public function printFrames(){
+    public function printFrames():void{
         foreach ($this->frame as $key => $value){
             echo $key." - ".$value."\n";
         }

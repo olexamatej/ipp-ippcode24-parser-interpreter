@@ -2,37 +2,40 @@
 
 namespace IPP\Student;
 
+use IPP\Student\FrameManager;
+use IPP\Student\InputOutput;
+
 class Instruction
 {
-    protected $opcode;
-    protected $order;
-    protected $arguments;
-    protected $frameManager;
-    protected $labels;
-    protected $inputOutput;
+    protected string $opcode;
+    protected int $order;
+    protected mixed $arguments;
+    protected FrameManager $frameManager;
+    protected Label $labels;
+    protected InputOutput $inputOutput;
 
-    public function __construct($opcode, $order, $arguments = array(), FrameManager $frameManager, Label $labels, InputOutput $inputOutput) {
+    public function __construct(string $opcode, int $order,mixed $arguments, FrameManager $frameManager, Label $labels, InputOutput $inputOutput) {
         $this->opcode = $opcode;
         $this->order = $order;
-        $this->arguments = $arguments;
+        $this->arguments = $arguments;  //might be problematic
         $this->frameManager = $frameManager;
         $this->labels = $labels;
         $this->inputOutput = $inputOutput;
     }
 
-    public function getOpcode() {
+    public function getOpcode():string {
         return $this->opcode;
     }
 
-    public function getOrder() {
+    public function getOrder():int{
         return $this->order;
     }
 
-    public function getArguments() {
+    public function getArguments(): mixed{
         return $this->arguments;
     }
     
-    public static function createInstructionsFromXML($instructionXML, $frameManager, $labels, $inputOutput) {
+    public static function createInstructionsFromXML(mixed $instructionXML,FrameManager $frameManager, Label $labels,InputOutput $inputOutput): mixed{
         $instructions = array();
         $instructionCounter = 1;
         foreach ($instructionXML as $instruction) {
@@ -62,7 +65,7 @@ class Instruction
         return $instructions;
     }
     
-    public function printInstruction(){
+    public function printInstruction(): void{
         echo $this->getOpcode()."\n";
         echo $this->getOrder()."\n";
         foreach ($this->getArguments() as $argument){

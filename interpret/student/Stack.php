@@ -5,28 +5,26 @@ namespace IPP\Student;
 
 class Stack
 {
-    private $stack = array();
+    private array $stack = [];
 
-    public function push($element)
+    public function push(mixed $element):void
     {
         array_push($this->stack, $element);
     }
 
-    public function pop()
+    public function pop():void
     {
         array_pop($this->stack);
     }
 
-    public function top()
+    public function top():object
     {
         return end($this->stack);
     }
 
-    public function isEmpty()
+    public function isEmpty():bool
     {
         return empty($this->stack);
     }
-
-
 
 }

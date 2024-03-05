@@ -6,7 +6,7 @@ use IPP\Student\Stack;
 
 class Label{
 
-    protected $labels = array();
+    protected array $labels;
     protected ?int $jump;
     protected Stack $calls; 
     protected int $actual_position;
@@ -18,31 +18,31 @@ class Label{
         $this->calls = new Stack();
     }
 
-    public function addLabel($label, $order){
+    public function addLabel(string $label, int $order):void{
         $this->labels[$label] = $order;
     }
 
-    public function setPosition($position){
+    public function setPosition(int $position):void{
         $this->actual_position = $position;
     }
 
-    public function addCall($position){
+    public function addCall(int $position):void{
         $this->calls->push($position);
     }
 
-    public function getCall(){
+    public function getCall():object{
         return $this->calls->top();
     }
     
-    public function removeCall(){
+    public function removeCall():void{
         $this->calls->pop();
     }
 
-    public function getPosition(){
+    public function getPosition():int{
         return $this->actual_position;
     }
 
-    public function setJump($label){
+    public function setJump(mixed $label):void{
         if(!array_key_exists($label, $this->labels)){
             echo "ERROR, label not found\n";
             exit(52);
@@ -50,14 +50,14 @@ class Label{
         $this->jump = $this->labels[$label];
     }
 
-    public function getJump(){
+    public function getJump():?int{
         return $this->jump;
     }
-    public function removeJump(){
+    public function removeJump():void{
         $this->jump = null;
     }
 
-    public function printLabels(){
+    public function printLabels():void{
         foreach ($this->labels as $key => $value){
             echo $key."\n";
         }

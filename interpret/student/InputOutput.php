@@ -2,21 +2,24 @@
 
 namespace IPP\Student;
 
-class InputOutput{
-    protected $input;
-    protected $output;
+use IPP\Core\Interface\InputReader;
+use IPP\Core\Interface\OutputWriter;
 
-    public function __construct($input, $output)
+class InputOutput{
+    protected InputReader $input;
+    protected OutputWriter $output;
+
+    public function __construct(InputReader $input, OutputWriter $output)
     {
         $this->input = $input;
         $this->output = $output;
     }
 
-    public function getInput(){
+    public function getInput(): InputReader{
         return $this->input;
     }
 
-    public function getOutput(){
+    public function getOutput(): OutputWriter{
         return $this->output;
     }
 }
