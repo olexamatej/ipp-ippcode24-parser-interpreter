@@ -19,6 +19,10 @@ class Label{
     }
 
     public function addLabel(string $label, int $order):void{
+        if(array_key_exists($label, $this->labels)){
+            echo "ERROR, label already exists\n";
+            exit(52);
+        }
         $this->labels[$label] = $order;
     }
 

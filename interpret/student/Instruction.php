@@ -37,24 +37,21 @@ class Instruction
     
     public static function createInstructionsFromXML(mixed $instructionXML,FrameManager $frameManager, Label $labels,InputOutput $inputOutput): mixed{
         $instructions = array();
-        $instructionCounter = 1;
+        $instructionCounter = 0;
         foreach ($instructionXML as $instruction) {
 
-            if($instruction->nodeName != 'instruction'){
+            if($instruction->nodeName != 'instruction' || $instruction->getAttribute('opcode') == "" ){
                 echo "Invalid XML element.\n";
                 exit(32);
             }
-            
-            if($instruction->getAttribute('opcode') == ""){
-                echo "Invalid opcode.\n";
+        
+            if(!is_numeric($instruction->getAttribute('order')) || $instruction->getAttribute('order') <= $instructionCounter){
+                echo "Error with instruction order attribute.\n";
                 exit(32);
             }
 
-            if($instruction->getAttribute('order') != $instructionCounter){
-                echo "Invalid order of instructions.\n";
-                exit(32);
-            }
-            $instructionCounter++;
+            $instructionCounter = $instruction->getAttribute('order');
+
             $opcode = $instruction->getAttribute('opcode');
             $order = $instruction->getAttribute('order');
             

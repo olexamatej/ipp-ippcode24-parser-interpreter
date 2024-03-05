@@ -31,6 +31,7 @@ class Frame{
     }
 
     public function getVariableType(string $varName): string{
+    
         if(!array_key_exists($varName, $this->frame)){
             echo "ERROR, variable not found\n";
             exit(54);
@@ -40,7 +41,6 @@ class Frame{
 
     public function getVariableValue(string $varName):?string{
         if(!array_key_exists($varName, $this->frame)){
-
             echo "ERROR, variable not found\n";
             exit(54);
         }

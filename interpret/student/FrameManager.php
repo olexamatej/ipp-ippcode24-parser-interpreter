@@ -125,14 +125,19 @@ class FrameManager extends Frame{
     }
 
     public function getVariableValue(mixed $symbol):?string{
+            
             if($symbol->isVar()){
                 $arg = new Variable($symbol->getValue());
-                $arg_value = $this->getFrameFromStr($arg->getFrame())->getVariableValue($arg->getName());
-                $arg_type = $this->getFrameFromStr($arg->getFrame())->getVariableType($arg->getName());
+                $frame = $this->getFrameFromStr($arg->getFrame());
+                if ($frame !== null) {
+                    $arg_value = $frame->getVariableValue($arg->getName());
+                } else {
+                    echo "ERROR, frame not found\n";
+                    exit(55);
+                }
             }
             else{
                 $arg_value = $symbol->getValue();
-                $arg_type = $symbol->getType();
                 if($arg_value == null){
                     #TODO: ERROR
                     echo "ERROR, variable not found\n";

@@ -31,6 +31,9 @@ class Argument
 
         $counter = 1;
         $orderCheck = strval("arg".$counter);        
+        
+        //sort arguments by their order, check if the order is correct
+        
 
         foreach ($nodeList as $argument) {
             if ($argument->nodeType == XML_TEXT_NODE) {
@@ -38,7 +41,6 @@ class Argument
             }
             
             if($argument->nodeName != $orderCheck){
-                echo $argument->nodeName . " " . $orderCheck . "\n";
                 echo "Invalid order of arguments.\n";
                 exit(32);
             }

@@ -86,7 +86,6 @@ class Call extends Instruction{
     public function execute() :void{    
         $this->labels->addCall($this->labels->getPosition());
         $this->labels->setJump($this->arguments[0]->getValue());
-
         $this->frameManager->pushLocalFrame();
     }
 }
@@ -123,14 +122,12 @@ class Add extends Instruction{
             echo "ERROR, not an integer\n";
             exit(53);
         }
-        if($first_arg !== null || $second_arg !== null){
-        $result = intval($first_arg) + intval($second_arg);
-        $this->frameManager->saveVariableValue($this->arguments[0], $result.'', 'int');
-
+        if(is_integer($first_arg) && is_integer($second_arg)){
+            $result = intval($first_arg) + intval($second_arg);
+            $this->frameManager->saveVariableValue($this->arguments[0], $result.'', 'int');
+            return;
         }
-
-        // exit(56);
-
+        exit(32);
     }
 }
 
@@ -145,9 +142,14 @@ class Sub extends Instruction{
             echo "ERROR, not an integer\n";
             exit(53);
         }
-        $result = intval($first_arg) - intval($second_arg);
-        
-        $this->frameManager->saveVariableValue($this->arguments[0], $result.'', 'int');
+        if(is_integer($first_arg) && is_integer($second_arg)){
+            $result = intval($first_arg) - intval($second_arg);
+            $this->frameManager->saveVariableValue($this->arguments[0], $result.'', 'int');
+            return;
+
+        }
+        echo "ERROR, not an integer\n";
+        exit(32);
     }
 }
 
@@ -162,10 +164,14 @@ class Mul extends Instruction{
             echo "ERROR, not an integer\n";
             exit(53);
         }
-        $result = intval($first_arg) * intval($second_arg);
-        
-        
-        $this->frameManager->saveVariableValue($this->arguments[0], $result.'', 'int');
+        if(is_integer($first_arg) && is_integer($second_arg)){
+            $result = intval($first_arg) * intval($second_arg);
+            $this->frameManager->saveVariableValue($this->arguments[0], $result.'', 'int');
+            return;
+
+        }
+        echo "ERROR, not an integer\n";
+        exit(32);
     }
 }
 
@@ -185,10 +191,16 @@ class IDiv extends Instruction{
             exit(57);
         }
         
-        $result = intval($first_arg) / intval($second_arg);
+        if(is_integer($first_arg) && is_integer($second_arg)){
+            $result = intval($first_arg) / intval($second_arg);
+            $this->frameManager->saveVariableValue($this->arguments[0], (int)$result.'', 'int');
+            return;
+
+        }
+        echo "ERROR, not an integer\n";
+        exit(32);
 
         
-        $this->frameManager->saveVariableValue($this->arguments[0], (int)$result.'', 'int');
     }
 }
 
@@ -413,7 +425,12 @@ class Type extends Instruction{
             return;
         }
 
+
         $type = $this->frameManager->getVariableType($first_arg);
+        if($type == "null"){
+            $type = '';
+        }
+
         $this->frameManager->saveVariableValue($this->arguments[0], $type, 'string');
     }
 }
@@ -536,10 +553,12 @@ class ExitInstruction extends Instruction{
             echo "ERROR, exit code out of range\n";
             exit(57);
         }
-        exit($exit_code);
+        exit(intval($exit_code));
     }
 
 }
+
+
 
 
 global $classDictionary;
@@ -576,14 +595,32 @@ $classDictionary = [
     'WRITE' => 'IPP\Student\Write',
     'DPRINT' => 'IPP\Student\DPrint',
     'BREAK' => 'IPP\Student\BreakInstruction',
-    'EXIT' => 'IPP\Student\ExitInstruction'
+    'EXIT' => 'IPP\Student\ExitInstruction',
 ];
+
+function is_integer($input){
+    $input = ltrim($input, '-');
+
+    if(preg_match('/^\d+$/', $input)){
+        return true;
+    }
+    elseif (preg_match('/^0[0-7]+$/', $input)) {
+        return true;
+    } 
+    // Check if the string represents a hexadecimal integer
+    elseif (preg_match('/^0x[0-9a-fA-F]+$/', $input)) {
+        return true;
+    } 
+    return false;
+}
 
 // Function to create instances based on input
 function InstructionFactory(Instruction $instruction, FrameManager $frameManager, Label $labels, InputOutput $inputOutputManager): void{
     global $classDictionary;
     $instructionName = strtoupper($instruction->getOpcode());
-
+    if($instructionName == 'LABEL'){
+        return;
+    }
     if (is_array($classDictionary) && array_key_exists($instructionName, $classDictionary)) {
         $className = $classDictionary[$instructionName];
         $instance = new $className($instructionName, $instruction->getOrder(), $instruction->getArguments(), $frameManager, $labels, $inputOutputManager);
@@ -591,6 +628,7 @@ function InstructionFactory(Instruction $instruction, FrameManager $frameManager
       
     }
     else {
+        echo $instructionName;
         echo "Invalid instruction\n";
         exit(32);
     }
