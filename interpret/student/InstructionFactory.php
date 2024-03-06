@@ -4,9 +4,6 @@ namespace IPP\Student;
 
 use IPP\Student\Instruction;
 use IPP\Student\FrameManager;
-use IPP\Student\Frame;
-use IPP\Student\Argument;
-
 
 class Defvar extends Instruction{
 
@@ -380,7 +377,6 @@ class GetChar extends Instruction{
         }
 
         if($second_arg < 0 || $second_arg >= strlen($first_arg)){
-            echo "chybicka\n";
             echo $first_arg."\n";
             echo $second_arg."\n";
             echo strlen($first_arg)."\n";

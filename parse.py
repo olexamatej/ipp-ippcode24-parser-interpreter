@@ -212,9 +212,10 @@ def remove_prefix(arg):
 
 def main():
 
-    if(sys.argv[1] == '--help'):
-        print("Usage: python3 parse.py < input_file > output_file")
-        sys.exit(0)
+    if(len(sys.argv) == 2):
+        if(sys.argv[1] == '--help'):
+            print("Usage: python3 parse.py < input_file > output_file")
+            sys.exit(0)
 
     check_header()
     try:
