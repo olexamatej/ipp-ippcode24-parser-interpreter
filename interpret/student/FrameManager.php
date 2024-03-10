@@ -155,7 +155,6 @@ class FrameManager extends Frame{
         else{
             $arg_type = $symbol->getType();
             if($arg_type == null){
-                #TODO: ERROR
                 echo "ERROR, variable not found\n";
                 exit(54);
             }
