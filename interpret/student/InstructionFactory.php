@@ -594,7 +594,7 @@ $classDictionary = [
     'EXIT' => 'IPP\Student\ExitInstruction',
 ];
 
-function is_integer($input){
+function is_integer(string $input): bool{
     $input = ltrim($input, '-');
 
     if(preg_match('/^\d+$/', $input)){

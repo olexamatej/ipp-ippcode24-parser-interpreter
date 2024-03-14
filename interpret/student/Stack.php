@@ -5,7 +5,7 @@ namespace IPP\Student;
 
 class Stack
 {
-    private array $stack = [];
+    private mixed $stack = [];
 
     public function push(mixed $element):void
     {

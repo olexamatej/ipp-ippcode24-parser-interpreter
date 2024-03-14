@@ -6,7 +6,7 @@ use IPP\Student\Stack;
 
 class Label{
 
-    protected array $labels;
+    protected mixed $labels = [];
     protected ?int $jump;
     protected Stack $calls; 
     protected int $actual_position;
