@@ -33,7 +33,11 @@ class Argument
         $orderCheck = strval("arg".$counter);        
         
         //sort arguments by their order, check if the order is correct
-        
+
+        $nodeList = iterator_to_array($nodeList);
+        usort($nodeList, function($a, $b) {
+            return intval(substr($a->nodeName, 3)) - intval(substr($b->nodeName, 3));
+        });        
 
         foreach ($nodeList as $argument) {
             if ($argument->nodeType == XML_TEXT_NODE) {
