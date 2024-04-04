@@ -46,6 +46,7 @@ class Argument
             
             if($argument->nodeName != $orderCheck){
                 echo "Invalid order of arguments.\n";
+            
                 exit(32);
             }
             $counter++;

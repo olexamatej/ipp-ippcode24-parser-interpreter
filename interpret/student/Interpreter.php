@@ -40,6 +40,10 @@ class Interpreter extends AbstractInterpreter
 
         $instructions = Instruction::createInstructionsFromXML($instructionXML, $frameManager, $labels, $inputOutputManager);
         
+        usort($instructions, function($a, $b) {
+            return $a->getOrder() - $b->getOrder();
+        });
+
         for ($i = 1; $i < count($instructions); $i++) {
             if ($instructions[$i - 1]->getOrder() > $instructions[$i]->getOrder()) {
                 echo "ERROR: Instructions are not sorted\n";

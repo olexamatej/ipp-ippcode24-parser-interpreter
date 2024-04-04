@@ -38,7 +38,14 @@ class Instruction
     public static function createInstructionsFromXML(mixed $instructionXML,FrameManager $frameManager, Label $labels,InputOutput $inputOutput): mixed{
         $instructions = array();
         $instructionCounter = 0;
+
+        $instructionXML = iterator_to_array($instructionXML);
+        usort($instructionXML, function($a, $b) {
+            return intval($a->getAttribute('order')) - intval($b->getAttribute('order'));
+        });
+
         foreach ($instructionXML as $instruction) {
+
 
             if($instruction->nodeName != 'instruction' || $instruction->getAttribute('opcode') == "" ){
                 echo "Invalid XML element.\n";
@@ -58,7 +65,8 @@ class Instruction
             $arguments = Argument::createArgumentsFromNodeList($instruction->childNodes);
             $instructions[] = new Instruction($opcode, $order, $arguments, $frameManager, $labels, $inputOutput);
         }
-
+        //sort instructions by their order
+       
         return $instructions;
     }
     
