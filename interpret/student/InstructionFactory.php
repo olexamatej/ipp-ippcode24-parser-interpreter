@@ -4,13 +4,13 @@ namespace IPP\Student;
 
 use IPP\Student\Instruction;
 use IPP\Student\FrameManager;
+use IPP\Student\Exception\Exception;
 
 class Defvar extends Instruction{
 
     public function execute() :void{        
         if(count($this->arguments) != 1){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $variable = new Variable($this->arguments[0]->getValue());
         $this->frameManager->addVariableToFrame($variable);
@@ -24,8 +24,8 @@ class Move extends Instruction{
         
         //if it has more than 2 arguments, its invalid   
         if(count($this->arguments) != 2){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
 
         if($this->arguments[1]->isVar()){
@@ -60,8 +60,8 @@ class Popframe extends Instruction{
 class Jump extends Instruction{
     public function execute() :void{
         if(count($this->arguments) != 1){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $jumpTo = $this->arguments[0]->getValue();
         $this->labels->setJump($jumpTo);
@@ -71,8 +71,8 @@ class Jump extends Instruction{
 class JumpIfEqual extends Instruction{
     public function execute() :void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $label = $this->arguments[0]->getValue();
         
@@ -87,8 +87,8 @@ class JumpIfEqual extends Instruction{
 class JumpIfNotEqual extends Instruction{
     public function execute() :void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $label = $this->arguments[0]->getValue();
         
@@ -104,8 +104,8 @@ class JumpIfNotEqual extends Instruction{
 class Call extends Instruction{
     public function execute() :void{  
         if(count($this->arguments) != 1){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }  
         $this->labels->addCall($this->labels->getPosition());
         $this->labels->setJump($this->arguments[0]->getValue());
@@ -123,8 +123,8 @@ class ReturnInstruction extends Instruction{
 class Pushs extends Instruction{
     public function execute() :void{
         if(count($this->arguments) != 1){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $this->frameManager->pushToMemStack($this->arguments[0]);
     }
@@ -133,8 +133,8 @@ class Pushs extends Instruction{
 class Pops extends Instruction{
     public function execute() :void{
         if(count($this->arguments) != 1){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $stackTop = $this->frameManager->popMemStack();
         $this->frameManager->saveVariableValue($this->arguments[0], $stackTop->getValue(), $stackTop->getType());
@@ -144,8 +144,8 @@ class Pops extends Instruction{
 class Add extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
 
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
@@ -154,23 +154,24 @@ class Add extends Instruction{
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
         if($first_arg_type != 'int' || $second_arg_type != 'int'){
-            echo "ERROR, not an integer\n";
-            exit(53);
+            throw new Exception(53);
+
         }
         if(is_integer($first_arg) && is_integer($second_arg)){
             $result = intval($first_arg) + intval($second_arg);
             $this->frameManager->saveVariableValue($this->arguments[0], $result.'', 'int');
             return;
         }
-        exit(32);
+        throw new Exception(32);
+
     }
 }
 
 class Sub extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
@@ -178,8 +179,8 @@ class Sub extends Instruction{
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
         if($first_arg_type != 'int' || $second_arg_type != 'int'){
-            echo "ERROR, not an integer\n";
-            exit(53);
+            throw new Exception(53);
+
         }
         if(is_integer($first_arg) && is_integer($second_arg)){
             $result = intval($first_arg) - intval($second_arg);
@@ -187,16 +188,16 @@ class Sub extends Instruction{
             return;
 
         }
-        echo "ERROR, not an integer\n";
-        exit(32);
+        throw new Exception(32);
+
     }
 }
 
 class Mul extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
@@ -204,8 +205,8 @@ class Mul extends Instruction{
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
         if($first_arg_type != 'int' || $second_arg_type != 'int'){
-            echo "ERROR, not an integer\n";
-            exit(53);
+            throw new Exception(53);
+
         }
         if(is_integer($first_arg) && is_integer($second_arg)){
             $result = intval($first_arg) * intval($second_arg);
@@ -213,16 +214,16 @@ class Mul extends Instruction{
             return;
 
         }
-        echo "ERROR, not an integer\n";
-        exit(32);
+        throw new Exception(32);
+
     }
 }
 
 class IDiv extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
@@ -230,12 +231,12 @@ class IDiv extends Instruction{
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
         if($first_arg_type != 'int' || $second_arg_type != 'int'){
-            echo "ERROR, not an integer\n";
-            exit(53);
+            throw new Exception(53);
+
         }
         if($second_arg == 0){
-            echo "ERROR, division by zero\n";
-            exit(57);
+            throw new Exception(57);
+
         }
         
         if(is_integer($first_arg) && is_integer($second_arg)){
@@ -244,8 +245,8 @@ class IDiv extends Instruction{
             return;
 
         }
-        echo "ERROR, not an integer\n";
-        exit(32);
+        throw new Exception(32);
+
 
         
     }
@@ -254,8 +255,8 @@ class IDiv extends Instruction{
 class Lt extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
@@ -263,8 +264,8 @@ class Lt extends Instruction{
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
         if($first_arg_type != $second_arg_type){
-            echo "ERROR, different types\n";
-            exit(53);
+            throw new Exception(53);
+
         }
 
         if($first_arg < $second_arg){
@@ -279,8 +280,8 @@ class Lt extends Instruction{
 class Gt extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
@@ -288,8 +289,8 @@ class Gt extends Instruction{
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
         if($first_arg_type != $second_arg_type){
-            echo "ERROR, different types\n";
-            exit(53);
+            throw new Exception(53);
+
         }
 
 
@@ -305,8 +306,8 @@ class Gt extends Instruction{
 class Eq extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
@@ -314,8 +315,8 @@ class Eq extends Instruction{
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
         if($first_arg_type != $second_arg_type && $first_arg_type != 'nil' && $second_arg_type != 'nil'){
-            echo "ERROR, different types\n";
-            exit(53);
+            throw new Exception(53);
+
         }
 
         if($first_arg == $second_arg){
@@ -330,8 +331,8 @@ class Eq extends Instruction{
 class AndInstruction extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
+
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
@@ -348,8 +349,7 @@ class AndInstruction extends Instruction{
 class OrInstruction extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
@@ -366,8 +366,7 @@ class OrInstruction extends Instruction{
 class NotInstruction extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         
@@ -383,15 +382,13 @@ class NotInstruction extends Instruction{
 class Int2Char extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 2){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
 
         $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
         if($first_arg_type != 'int'){
-            echo "ERROR, not an integer\n";
-            exit(53);
+            throw new Exception(53);
         }
         $first_arg = intval($first_arg);
 
@@ -403,8 +400,7 @@ class Int2Char extends Instruction{
 class Stri2Int extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
@@ -413,13 +409,11 @@ class Stri2Int extends Instruction{
 
 
         if($first_arg_type != 'string' || $second_arg_type != 'int'){
-            echo "ERROR, not a string or not an integer\n";
-            exit(53);
+            throw new Exception(53);
         }
         if($first_arg !== null && $second_arg !== null) {
             if($second_arg < 0 || $second_arg >= strlen($first_arg)){
-                echo "ERROR, index out of range\n";
-                exit(58);
+                throw new Exception(58);
             }
             if(isset($first_arg[intval($second_arg)])){
                 $this->frameManager->saveVariableValue($this->arguments[0], ord($first_arg[intval($second_arg)]).'', 'int');
@@ -431,15 +425,13 @@ class Stri2Int extends Instruction{
 class Concat extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         
         if(!is_string($first_arg) || !is_string($second_arg)){
-            echo "ERROR, not a string\n";
-            exit(53);
+            throw new Exception(53);
         }
         
         $this->frameManager->saveVariableValue($this->arguments[0], $first_arg.$second_arg, 'string');
@@ -449,29 +441,25 @@ class Concat extends Instruction{
 class GetChar extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
         if(!is_string($first_arg)){
-            echo "ERROR, not a string or not an integer\n";
-            exit(53);
+            throw new Exception(53);
         }
 
         if($second_arg_type != 'int'){
-            echo "ERROR, not an integer\n";
-            exit(53);
+            throw new Exception(53);
         }
 
         if($second_arg < 0 || $second_arg >= strlen($first_arg)){
             echo $first_arg."\n";
             echo $second_arg."\n";
             echo strlen($first_arg)."\n";
-            echo "ERROR, index out of range\n";
-            exit(58);
+            throw new Exception(58);
         }
         
         $this->frameManager->saveVariableValue($this->arguments[0], $first_arg[intval($second_arg)], 'string');
@@ -481,23 +469,20 @@ class GetChar extends Instruction{
 class Setchar extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 3){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $string = $this->frameManager->getVariableValue($this->arguments[0]);
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         
         if(!is_string($string)){
-            echo "ERROR, not a string\n";
-            exit(53);
+            throw new Exception(53);
         }
         
         $first_arg = (int)$first_arg;
         
         if($first_arg < 0 || $first_arg >= strlen($string)){
-            echo "ERROR, index out of range\n";
-            exit(58);
+            throw new Exception(58);
         }
         
         $string[$first_arg] = $second_arg[0];
@@ -509,8 +494,7 @@ class Setchar extends Instruction{
 class Type extends Instruction{
     public function execute():void{
         if(count($this->arguments) != 2){
-            echo "ERROR, invalid number of arguments\n";
-            exit(32);
+            throw new Exception(32);
         }
         $first_arg = $this->arguments[1];
         if(!$first_arg->isVar()){
@@ -532,8 +516,8 @@ class Read extends Instruction{
     public function execute():void{
       
         if($this->arguments[0]->getType() != 'var'){
-            echo "ERROR, not a variable\n";
-            exit(53);
+            throw new Exception(53);
+
         }
         if($this->arguments[1]->getValue() == 'int'){
             $type = 'int';
@@ -549,8 +533,8 @@ class Read extends Instruction{
             $input = $this->inputOutput->getInput()->readBool();    
         }
         else{
-            echo "ERROR, not a type\n";
-            exit(53);
+            throw new Exception(53);
+
         }
         if($input == null){
             $input = 'nil';
@@ -575,8 +559,8 @@ class Write extends Instruction{
         }
         
         if($value === null){
-            fwrite(STDERR, "Missing value\n");
-            exit(56);
+            throw new Exception(56);
+
         }
 
         if($type == 'nil'){
@@ -641,12 +625,11 @@ class ExitInstruction extends Instruction{
     public function execute():void{
         $exit_code = $this->frameManager->getVariableValue($this->arguments[0]);
         if($this->frameManager->getVariableType($this->arguments[0]) != 'int'){
-            echo "ERROR, not an integer\n";
-            exit(53);
+            throw new Exception(53);
         }
         if($exit_code < 0 || $exit_code > 49){
-            echo "ERROR, exit code out of range\n";
-            exit(57);
+            throw new Exception(57);
+
         }
         exit(intval($exit_code));
     }
@@ -723,8 +706,7 @@ function InstructionFactory(Instruction $instruction, FrameManager $frameManager
       
     }
     else {
-        echo $instructionName;
-        echo "Invalid instruction\n";
-        exit(32);
+        throw new Exception(32);
+
     }
 }

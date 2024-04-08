@@ -3,6 +3,7 @@
 namespace IPP\Student;
 
 use IPP\Student\Stack;
+use IPP\Student\Exception\Exception;
 
 class Label{
 
@@ -20,8 +21,8 @@ class Label{
 
     public function addLabel(string $label, int $order):void{
         if(array_key_exists($label, $this->labels)){
-            echo "ERROR, label already exists\n";
-            exit(52);
+            throw new Exception(52);
+
         }
         $this->labels[$label] = $order;
     }
@@ -54,8 +55,8 @@ class Label{
             return;
         }
         if(!array_key_exists($label, $this->labels)){
-            echo "ERROR, label not found\n";
-            exit(52);
+            throw new Exception(52);
+
         }
         $this->jump = $this->labels[$label];
     }

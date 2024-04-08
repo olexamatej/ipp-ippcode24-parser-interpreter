@@ -1,6 +1,7 @@
 <?php
 
 namespace IPP\Student;
+use IPP\Student\Exception\Exception;
 
 
 class Argument
@@ -45,9 +46,7 @@ class Argument
             }
             
             if($argument->nodeName != $orderCheck){
-                echo "Invalid order of arguments.\n";
-            
-                exit(32);
+                throw new Exception(32);
             }
             $counter++;
             $orderCheck = strval("arg".$counter);        
@@ -59,19 +58,16 @@ class Argument
             if($type == "string"){
                 
                 if (strpos($value, ' ') !== false) {
-                    echo "The string contains whitespace.\n";
-                    exit(58);
+                    throw new Exception(58);
                 }
                 if (strpos($value, '\\') !== false) {
                     if (!preg_match('/\\\\\d{3}/', $value)) {
-                        echo "Illegal character.\n";
-                        exit(58);
+                        throw new Exception(58);
                     }
                 }
                 
                 if (strpos($value, '#') !== false) {
-                    echo "The string contains octothorpe (hash) character."."\n";
-                    exit(58);
+                    throw new Exception(58);
                 }
                 if($value == null){
                     $value = '';

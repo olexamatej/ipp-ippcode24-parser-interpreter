@@ -4,7 +4,7 @@
 namespace IPP\Student;
 
 use IPP\Student\Variable;
-
+use IPP\Student\Exception\Exception;
 
 class Frame{
     protected mixed $frame;
@@ -16,16 +16,14 @@ class Frame{
 
     public function createVariable(Variable $variable):void {
         if(array_key_exists($variable->getName(), $this->frame)){
-            echo "ERROR, variable already exists\n";
-            exit(52);
+            throw new Exception(52);
         }
         $this->frame[$variable->getName()] = [$variable->getValue(), $variable->getType()];
     }
 
     public function setVariableValue(string $varName, string $value,string $type):void{
         if(!array_key_exists($varName, $this->frame)){
-            echo "ERROR, variable not found\n";
-            exit(54);
+            throw new Exception(54);
         }
         $this->frame[$varName] = [$value, $type];
     }
@@ -33,16 +31,16 @@ class Frame{
     public function getVariableType(string $varName): string{
     
         if(!array_key_exists($varName, $this->frame)){
-            echo "ERROR, variable not found\n";
-            exit(54);
+            throw new Exception(54);
+
         }
         return $this->frame[$varName][1];
     }
 
     public function getVariableValue(string $varName):?string{
         if(!array_key_exists($varName, $this->frame)){
-            echo "ERROR, variable not found\n";
-            exit(54);
+            throw new Exception(54);
+
         }
         return $this->frame[$varName][0];
     }

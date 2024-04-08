@@ -5,7 +5,7 @@ namespace IPP\Student;
 use IPP\Student\Variable;
 use IPP\Student\Frame;
 use IPP\Student\Stack;
-
+use IPP\Student\Exception\Exception;
 
 class FrameManager extends Frame{
     protected Frame $globalFrame;
@@ -32,8 +32,8 @@ class FrameManager extends Frame{
     public function pushLocalFrame():void{
         if(is_null($this->temporaryFrame)){
             //TODO: ERROR
-            echo "ERROR, frame was not created before pushing\n";
-            exit(55);
+            throw new Exception(55);
+
         }
         if(is_null($this->localFrame)){
             $this->localFrame = new Stack();
@@ -44,8 +44,8 @@ class FrameManager extends Frame{
 
     public function popLocalFrame():void{
         if($this->localFrame === null){
-            echo "ERROR, trying to pop empty LF\n";
-            exit(55);
+            throw new Exception(55);
+
         }
 
         $this->temporaryFrame = $this->localFrame->top();
@@ -74,38 +74,42 @@ class FrameManager extends Frame{
         }
         else if($frame == "LF"){
             if($this->localFrame === null){
-                exit(56);
+                throw new Exception(56);
+
             }
             return $this->localFrame->top();
         }
         else{
-            exit(56);
+            throw new Exception(56);
+
         }
     }
 
     public function checkEmptyTF():void{
         if(is_null($this->temporaryFrame)){
-            echo "ERROR, non-existing TF\n";
-            exit(55);
+            throw new Exception(55);
+
         }
     }
 
     public function checkNullLF():void{
         if(is_null($this->localFrame)){
-            echo "ERROR, non-existing LF\n";
-            exit(55);
+            throw new Exception(55);
+
         }
     }
 
     public function addVariableToFrame(Variable $variable):void{
         
         if($variable == null){
-            exit(56);
+            throw new Exception(56);
+
         }
         $frame = $variable->getFrame();
 
         if($frame == null){
-            exit(56);
+            throw new Exception(56);
+
         }
         
         if($frame == "GF"){
@@ -114,7 +118,8 @@ class FrameManager extends Frame{
         else if($frame == "TF"){
             $this->checkEmptyTF();
             if($this->getTemporaryFrame() === null){
-                exit(56);
+                throw new Exception(56);
+
             }
             $this->temporaryFrame->createVariable($variable);
         }
@@ -132,16 +137,15 @@ class FrameManager extends Frame{
                 if ($frame !== null) {
                     $arg_value = $frame->getVariableValue($arg->getName());
                 } else {
-                    echo "ERROR, frame not found\n";
-                    exit(55);
+                    throw new Exception(55);
+
                 }
             }
             else{
                 $arg_value = $symbol->getValue();
                 if($arg_value == null){
-                    #TODO: ERROR
-                    echo "ERROR, variable not found\n";
-                    exit(54);
+                    throw new Exception(54);
+
                 }
             }       
         return $arg_value;
@@ -155,8 +159,8 @@ class FrameManager extends Frame{
         else{
             $arg_type = $symbol->getType();
             if($arg_type == null){
-                echo "ERROR, variable not found\n";
-                exit(54);
+                throw new Exception(54);
+
             }
         }       
     return $arg_type;
@@ -176,8 +180,8 @@ class FrameManager extends Frame{
 
     public function popMemStack(): Argument{
         if($this->memStack->isEmpty()){
-            echo "ERROR, trying to pop empty memstack\n";
-            exit(56);
+            throw new Exception(56);
+
         }
         $value_to_return = $this->memStack->top();
         $this->memStack->pop();

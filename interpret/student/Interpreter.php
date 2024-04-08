@@ -8,8 +8,9 @@ use IPP\Core\Exception\XMLException;
 use IPP\Student\Instruction;
 use IPP\Student\FrameManager;
 use IPP\Student\InputOutput;
-use IPP\Student\Exception;
-
+use IPP\Student\Exception\Exception;
+use UnexpectedValueException;
+use IPP\Core\Exception\IPPException;
 
 require_once 'InstructionFactory.php';
 
@@ -30,14 +31,12 @@ class Interpreter extends AbstractInterpreter
             $instructionXML = $dom->getElementsByTagName('instruction');
             
             if ($dom->documentElement->nodeName != 'program') {
-                echo "Invalid XML root element.\n";
-                exit(32);
+                throw new Exception(32);
             }
 
             foreach ($dom->childNodes[0]->childNodes as $child) {
                 if ($child->nodeType === XML_ELEMENT_NODE && $child->nodeName !== 'instruction') {
-                    echo "Invalid XML element.\n";
-                    exit(32);
+                    throw new Exception(32);
                 }
             }
 
@@ -49,8 +48,8 @@ class Interpreter extends AbstractInterpreter
 
             for ($i = 1; $i < count($instructions); $i++) {
                 if ($instructions[$i - 1]->getOrder() > $instructions[$i]->getOrder()) {
-                    echo "ERROR: Instructions are not sorted\n";
-                    exit(32); 
+                    throw new Exception(32);
+
                 }
             }
 
@@ -70,20 +69,17 @@ class Interpreter extends AbstractInterpreter
                 InstructionFactory($instructions[$instructionCounter], $frameManager, $labels, $inputOutputManager);
                 if($labels->getJump() != null){
                     $instructionCounter = $labels->getJump();
-                    // echo "jumping to ".$instructionCounter."\n";
                     $labels->removeJump();
                 }
                 if($instructionCounter == count($instructions)-1){
                     $isRunning = false;
                 }
                 $instructionCounter++;
-                // sleep(1);
             }
         }
         catch(Exception $e){
-            echo "ERROR: ".$e->getMessage()."\n";
-            echo "ERROR CODE: ".$e->getCode()."\n";
-            return $e->getCode();
+            $this->stderr->writeString($e->getMessage()."\n");
+            exit($e->getCode());
         }
    
 

@@ -4,6 +4,7 @@ namespace IPP\Student;
 
 use IPP\Student\FrameManager;
 use IPP\Student\InputOutput;
+use IPP\Student\Exception\Exception;
 
 class Instruction
 {
@@ -48,13 +49,13 @@ class Instruction
 
 
             if($instruction->nodeName != 'instruction' || $instruction->getAttribute('opcode') == "" ){
-                echo "Invalid XML element.\n";
-                exit(32);
+                throw new Exception(32);
+
             }
         
             if(!is_numeric($instruction->getAttribute('order')) || $instruction->getAttribute('order') <= $instructionCounter){
-                echo "Error with instruction order attribute.\n";
-                exit(32);
+                throw new Exception(32);
+
             }
 
             $instructionCounter = $instruction->getAttribute('order');
