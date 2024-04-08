@@ -109,13 +109,12 @@ class Call extends Instruction{
         }  
         $this->labels->addCall($this->labels->getPosition());
         $this->labels->setJump($this->arguments[0]->getValue());
-        $this->frameManager->pushLocalFrame();
     }
 }
 
 class ReturnInstruction extends Instruction{
     public function execute() :void{
-        $this->frameManager->popLocalFrame();
+        
         $this->labels->setJump($this->labels->getCall());
         $this->labels->removeCall();
     }

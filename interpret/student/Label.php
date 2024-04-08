@@ -31,10 +31,11 @@ class Label{
     }
 
     public function addCall(int $position):void{
+
         $this->calls->push($position);
     }
 
-    public function getCall():object{
+    public function getCall():mixed{
         return $this->calls->top();
     }
     
@@ -47,6 +48,11 @@ class Label{
     }
 
     public function setJump(mixed $label):void{
+        //if label is integer, jump is set to that integer
+        if(is_int($label)){
+            $this->jump = $label;
+            return;
+        }
         if(!array_key_exists($label, $this->labels)){
             echo "ERROR, label not found\n";
             exit(52);

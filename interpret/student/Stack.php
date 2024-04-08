@@ -17,7 +17,7 @@ class Stack
         array_pop($this->stack);
     }
 
-    public function top():object
+    public function top():mixed
     {
         return end($this->stack);
     }
