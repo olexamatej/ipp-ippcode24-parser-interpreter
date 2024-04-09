@@ -32,7 +32,6 @@ class Frame{
     
         if(!array_key_exists($varName, $this->frame)){
             throw new Exception(54);
-
         }
         return $this->frame[$varName][1];
     }
@@ -40,7 +39,6 @@ class Frame{
     public function getVariableValue(string $varName):?string{
         if(!array_key_exists($varName, $this->frame)){
             throw new Exception(54);
-
         }
         return $this->frame[$varName][0];
     }

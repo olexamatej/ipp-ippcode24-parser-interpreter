@@ -138,7 +138,6 @@ class FrameManager extends Frame{
                     $arg_value = $frame->getVariableValue($arg->getName());
                 } else {
                     throw new Exception(55);
-
                 }
             }
             else{
@@ -160,7 +159,6 @@ class FrameManager extends Frame{
             $arg_type = $symbol->getType();
             if($arg_type == null){
                 throw new Exception(54);
-
             }
         }       
     return $arg_type;
@@ -171,7 +169,6 @@ class FrameManager extends Frame{
         $variable = new Variable($symbol->getValue());
         $frame = $this->getFrameFromStr($variable->getFrame());
         $frame->setVariableValue($variable->getName(), $value, $type);
-
     }
 
     public function pushToMemStack(Argument $value):void{

@@ -22,10 +22,8 @@ class Move extends Instruction{
         $variable = new Variable($this->arguments[0]->getValue());
         $frame = $this->frameManager->getFrameFromStr($variable->getFrame());
         
-        //if it has more than 2 arguments, its invalid   
         if(count($this->arguments) != 2){
             throw new Exception(32);
-
         }
 
         if($this->arguments[1]->isVar()){
@@ -36,6 +34,7 @@ class Move extends Instruction{
         else{
             $frame->setVariableValue($variable->getName(), $this->arguments[1]->getValue(), $this->arguments[1]->getType());
         }
+
     }
 }
 
@@ -125,6 +124,13 @@ class Pushs extends Instruction{
         if(count($this->arguments) != 1){
             throw new Exception(32);
 
+        }
+        //if argument is variable, get its value and push it
+        if($this->arguments[0]->isVar()){
+            $value = $this->frameManager->getVariableValue($this->arguments[0]);
+            $type = $this->frameManager->getVariableType($this->arguments[0]);
+            $this->frameManager->pushToMemStack(new Argument($type, $value));
+            return;
         }
         $this->frameManager->pushToMemStack($this->arguments[0]);
     }
@@ -456,9 +462,7 @@ class GetChar extends Instruction{
         }
 
         if($second_arg < 0 || $second_arg >= strlen($first_arg)){
-            echo $first_arg."\n";
-            echo $second_arg."\n";
-            echo strlen($first_arg)."\n";
+
             throw new Exception(58);
         }
         
@@ -557,10 +561,8 @@ class Write extends Instruction{
             $value = $this->arguments[0]->getValue();
             $type = $this->arguments[0]->getType();
         }
-        
         if($value === null){
             throw new Exception(56);
-
         }
 
         if($type == 'nil'){
@@ -574,7 +576,6 @@ class Write extends Instruction{
             $value = preg_replace_callback('/\\\\\d{3}/', function($match) {
                 return chr((int)substr($match[0], 1));
             }, $value);
-            
             $this->inputOutput->getOutput()->writeString($value);
         }
         else if($type == 'bool'){
