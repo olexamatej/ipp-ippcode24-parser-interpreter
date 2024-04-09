@@ -342,7 +342,12 @@ class AndInstruction extends Instruction{
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
-        
+
+        //if both arguments are not bool, throw exception
+        if($this->frameManager->getVariableType($this->arguments[1]) != 'bool' || $this->frameManager->getVariableType($this->arguments[2]) != 'bool'){
+            throw new Exception(53);
+        }
+
         if($first_arg == 'true' && $second_arg == 'true'){
             $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
@@ -579,7 +584,10 @@ class Write extends Instruction{
             $this->inputOutput->getOutput()->writeString($value);
         }
         else if($type == 'bool'){
-            $this->inputOutput->getOutput()->writeBool($value);
+            if($value == 'true')
+                $this->inputOutput->getOutput()->writeBool(1);
+            else
+                $this->inputOutput->getOutput()->writeBool(0);
         }
     }
 }
