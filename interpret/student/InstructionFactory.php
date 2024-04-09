@@ -77,6 +77,17 @@ class JumpIfEqual extends Instruction{
         
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+
+        //if both arguments are not the same type, throw exception
+        if($this->frameManager->getVariableType($this->arguments[1]) != $this->frameManager->getVariableType($this->arguments[2])){
+            throw new Exception(53);
+        }
+        //if one of them is nil
+        if($first_arg == 'nil' || $second_arg == 'nil'){
+            $this->labels->setJump($label);
+            return;
+        }
+
         if($first_arg == $second_arg){
             $this->labels->setJump($label);
         }
@@ -93,6 +104,16 @@ class JumpIfNotEqual extends Instruction{
         
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
+        
+        if($this->frameManager->getVariableType($this->arguments[1]) != $this->frameManager->getVariableType($this->arguments[2])){
+            throw new Exception(53);
+        }
+
+
+        if($first_arg == 'nil' || $second_arg == 'nil'){
+            $this->labels->setJump($label);
+            return;
+        }
         
         if($first_arg != $second_arg){
             $this->labels->setJump($label);
@@ -113,7 +134,10 @@ class Call extends Instruction{
 
 class ReturnInstruction extends Instruction{
     public function execute() :void{
-        
+        //if there is no call to return to, throw exception
+        if($this->labels->getCall() == null){
+            throw new Exception(56);
+        }
         $this->labels->setJump($this->labels->getCall());
         $this->labels->removeCall();
     }
@@ -296,9 +320,11 @@ class Gt extends Instruction{
 
         if($first_arg_type != $second_arg_type){
             throw new Exception(53);
-
         }
-
+        //if both are nil, return false
+        if($first_arg == 'nil' || $second_arg == 'nil'){
+            throw new Exception(53);
+        }
 
         if($first_arg > $second_arg){
             $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
@@ -365,6 +391,11 @@ class OrInstruction extends Instruction{
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         
+        //if both arguments are not bool, throw exception
+        if($this->frameManager->getVariableType($this->arguments[1]) != 'bool' || $this->frameManager->getVariableType($this->arguments[2]) != 'bool'){
+            throw new Exception(53);
+        }
+
         if($first_arg == 'true' || $second_arg == 'true'){
             $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
         }
@@ -376,11 +407,15 @@ class OrInstruction extends Instruction{
 
 class NotInstruction extends Instruction{
     public function execute():void{
-        if(count($this->arguments) != 3){
+        if(count($this->arguments) != 2){
             throw new Exception(32);
         }
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
-        
+        //if argument is not bool, throw exception
+        if($this->frameManager->getVariableType($this->arguments[1]) != 'bool'){
+            throw new Exception(53);
+        }
+
         if($first_arg == 'true'){
             $this->frameManager->saveVariableValue($this->arguments[0], "false", 'bool');
         }
@@ -401,6 +436,11 @@ class Int2Char extends Instruction{
         if($first_arg_type != 'int'){
             throw new Exception(53);
         }
+
+        if($first_arg < 0 || $first_arg > 255){
+            throw new Exception(58);
+        }
+
         $first_arg = intval($first_arg);
 
         $this->frameManager->saveVariableValue($this->arguments[0], chr($first_arg), 'string');
@@ -441,9 +481,15 @@ class Concat extends Instruction{
         $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         
-        if(!is_string($first_arg) || !is_string($second_arg)){
+        //if first argument is not string, throw exception
+        if($this->frameManager->getVariableType($this->arguments[1]) != 'string'){
             throw new Exception(53);
         }
+        //if second argument is not string, throw exception
+        if($this->frameManager->getVariableType($this->arguments[2]) != 'string'){
+            throw new Exception(53);
+        }
+
         
         $this->frameManager->saveVariableValue($this->arguments[0], $first_arg.$second_arg, 'string');
     }
@@ -488,6 +534,16 @@ class Setchar extends Instruction{
             throw new Exception(53);
         }
         
+        //if first argument is not int, throw exception
+        if($this->frameManager->getVariableType($this->arguments[1]) != 'int'){
+            throw new Exception(53);
+        }
+
+        //if second argument is not string, throw exception
+        if($this->frameManager->getVariableType($this->arguments[2]) != 'string'){
+            throw new Exception(53);
+        }
+
         $first_arg = (int)$first_arg;
         
         if($first_arg < 0 || $first_arg >= strlen($string)){
@@ -526,7 +582,6 @@ class Read extends Instruction{
       
         if($this->arguments[0]->getType() != 'var'){
             throw new Exception(53);
-
         }
         if($this->arguments[1]->getValue() == 'int'){
             $type = 'int';
@@ -539,11 +594,19 @@ class Read extends Instruction{
         }
         else if($this->arguments[1]->getValue() == 'bool'){
             $type = 'bool';
-            $input = $this->inputOutput->getInput()->readBool();    
+            $input = $this->inputOutput->getInput()->readBool();   
+            if($input == 1){
+                $input = 'true';
+            }
+            else if($input == 0){
+                $input = 'false';
+            }
+            else{
+                $input = null;
+            };
         }
         else{
-            throw new Exception(53);
-
+            throw new Exception(32);
         }
         if($input == null){
             $input = 'nil';
@@ -645,6 +708,20 @@ class ExitInstruction extends Instruction{
 
 }
 
+class StrLen extends Instruction{
+    public function execute():void{
+        if(count($this->arguments) != 2){
+            throw new Exception(32);
+        }
+        $first_arg = $this->frameManager->getVariableValue($this->arguments[1]);
+        $first_arg_type = $this->frameManager->getVariableType($this->arguments[1]);
+        if($first_arg_type != 'string'){
+            throw new Exception(53);
+        }
+        $this->frameManager->saveVariableValue($this->arguments[0], strlen($first_arg).'', 'int');
+    }
+
+}
 
 
 
@@ -677,6 +754,7 @@ $classDictionary = [
     'CONCAT' => 'IPP\Student\Concat',
     'GETCHAR' => 'IPP\Student\GetChar',
     'SETCHAR' => 'IPP\Student\SetChar',
+    'STRLEN' => 'IPP\Student\StrLen',
     'TYPE' => 'IPP\Student\Type',
     'READ' => 'IPP\Student\Read',
     'WRITE' => 'IPP\Student\Write',
