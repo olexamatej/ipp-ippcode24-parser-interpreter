@@ -293,10 +293,15 @@ class Lt extends Instruction{
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
+        //if one of them is nil
+        if($first_arg == 'nil' || $second_arg == 'nil'){
+            throw new Exception(53);
+        }
+
         if($first_arg_type != $second_arg_type){
             throw new Exception(53);
-
         }
+
 
         if($first_arg < $second_arg){
             $this->frameManager->saveVariableValue($this->arguments[0], "true", 'bool');
@@ -504,16 +509,17 @@ class GetChar extends Instruction{
         $second_arg = $this->frameManager->getVariableValue($this->arguments[2]);
         $second_arg_type = $this->frameManager->getVariableType($this->arguments[2]);
 
-        if(!is_string($first_arg)){
+        //if first argument is not string, throw exception
+        if($this->frameManager->getVariableType($this->arguments[1]) != 'string'){
             throw new Exception(53);
         }
+    
 
         if($second_arg_type != 'int'){
             throw new Exception(53);
         }
 
         if($second_arg < 0 || $second_arg >= strlen($first_arg)){
-
             throw new Exception(58);
         }
         
@@ -595,10 +601,10 @@ class Read extends Instruction{
         else if($this->arguments[1]->getValue() == 'bool'){
             $type = 'bool';
             $input = $this->inputOutput->getInput()->readBool();   
-            if($input == 1){
+            if($input == '1'){
                 $input = 'true';
             }
-            else if($input == 0){
+            else if($input == '0'){
                 $input = 'false';
             }
             else{
@@ -648,9 +654,9 @@ class Write extends Instruction{
         }
         else if($type == 'bool'){
             if($value == 'true')
-                $this->inputOutput->getOutput()->writeBool(1);
+                $this->inputOutput->getOutput()->writeBool(true);
             else
-                $this->inputOutput->getOutput()->writeBool(0);
+                $this->inputOutput->getOutput()->writeBool(false);
         }
     }
 }
