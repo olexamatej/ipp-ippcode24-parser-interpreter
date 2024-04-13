@@ -14,6 +14,7 @@ class Argument
         $this->value = $value;
     }
 
+    //getters
     public function getType(): string{
         return $this->type;
     }
@@ -21,25 +22,22 @@ class Argument
     public function getValue(): string{
         return $this->value;
     }
-
+    //if argument is of type var
     public function isVar(): bool{
         return $this->type == 'var';
     }
 
-
     public static function createArgumentsFromNodeList(mixed $nodeList): mixed{
         $arguments = array();
-
         $counter = 1;
         $orderCheck = strval("arg".$counter);        
         
-        //sort arguments by their order, check if the order is correct
-
+        //sort arguments by their order
         $nodeList = iterator_to_array($nodeList);
         usort($nodeList, function($a, $b) {
             return intval(substr($a->nodeName, 3)) - intval(substr($b->nodeName, 3));
         });        
-
+        //create arguments from xml
         foreach ($nodeList as $argument) {
             if ($argument->nodeType == XML_TEXT_NODE) {
                 continue;
@@ -53,10 +51,10 @@ class Argument
 
 
             $type = $argument->getAttribute('type');
+            //get value of argument
             $value = trim($argument->nodeValue);
-            
+            //validity of string
             if($type == "string"){
-                
                 if (strpos($value, ' ') !== false) {
                     throw new Exception(58);
                 }
@@ -73,7 +71,7 @@ class Argument
                     $value = '';
                 }
             }
-
+            // add argument to array
             $arguments[] = new Argument($type, $value);
 
 

@@ -29,6 +29,7 @@ class FrameManager extends Frame{
         $this->temporaryFrame = new Frame();
     }
 
+    //push temporary frame to local frame
     public function pushLocalFrame():void{
         if(is_null($this->temporaryFrame)){
             //TODO: ERROR
@@ -42,21 +43,20 @@ class FrameManager extends Frame{
         $this->temporaryFrame = null;
     }
 
+    //pop local frame
     public function popLocalFrame():void{
         if($this->localFrame === null){
             throw new Exception(55);
-
         }
 
         $this->temporaryFrame = $this->localFrame->top();
         $this->localFrame->pop();
     }
 
-    //debugging functions
+    //getters
     public function getGlobalFrame():Frame{
         return $this->globalFrame;
     }
-
     public function getTemporaryFrame():?Frame{
         return $this->temporaryFrame;
     }
@@ -65,6 +65,7 @@ class FrameManager extends Frame{
         return $this->localFrame;
     }
 
+    //get frame from string, used for getting frame from argument
     public function getFrameFromStr(string $frame):mixed{
         if($frame == "GF"){
             return $this->globalFrame;
@@ -85,13 +86,13 @@ class FrameManager extends Frame{
         }
     }
 
+    // check if temporary frame is empty
     public function checkEmptyTF():void{
         if(is_null($this->temporaryFrame)){
             throw new Exception(55);
-
         }
     }
-
+    //check if local frame is null
     public function checkNullLF():void{
         if(is_null($this->localFrame)){
             throw new Exception(55);
@@ -99,19 +100,20 @@ class FrameManager extends Frame{
         }
     }
 
+    //add variable to frame
     public function addVariableToFrame(Variable $variable):void{
-        
         if($variable == null){
             throw new Exception(56);
 
         }
+        //get frame
         $frame = $variable->getFrame();
 
         if($frame == null){
             throw new Exception(56);
 
         }
-        
+        //create variable in that frame
         if($frame == "GF"){
             $this->globalFrame->createVariable($variable);
         }
@@ -129,8 +131,9 @@ class FrameManager extends Frame{
         }
     }
 
+    //get value of variable 
     public function getVariableValue(mixed $symbol):?string{
-            
+            //in case of variable, get value from frame
             if($symbol->isVar()){
                 $arg = new Variable($symbol->getValue());
                 $frame = $this->getFrameFromStr($arg->getFrame());
@@ -140,16 +143,17 @@ class FrameManager extends Frame{
                     throw new Exception(55);
                 }
             }
+            //else, get value from argument
             else{
                 $arg_value = $symbol->getValue();
                 if($arg_value == null){
                     throw new Exception(54);
-
                 }
             }       
         return $arg_value;
     }
 
+    //get type of variable
     public function getVariableType(mixed $symbol):string{
         if($symbol->isVar()){
             $arg = new Variable($symbol->getValue());
@@ -162,9 +166,9 @@ class FrameManager extends Frame{
             }
         }       
     return $arg_type;
-}
+    }
 
-
+    //set value of variable into correct frame
     public function saveVariableValue(object $symbol, string $value, string $type):void{
         $variable = new Variable($symbol->getValue());
         $frame = $this->getFrameFromStr($variable->getFrame());

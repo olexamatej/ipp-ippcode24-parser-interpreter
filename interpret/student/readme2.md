@@ -25,6 +25,9 @@ Každá inštrukcia má vlastnú triedu, ktorá je potomkom triedy `Instruction`
 V prípade skokovej inštrukcie sa do triedy objektu triedy `Label` uloží skok do premennej `jump`. Po skončení funkcie `InstructionFactory` sa skontroluje táto premenná a v prípade ak nieje rovná predvolenej hodnote `null`, vykoná sa skok.
 
 ### Objektový návrh
+Objektový návrh je popísaný v následujúcích kapitolách.  
+
+![Objects](./images/diagram.svg)
 
 #### Argumenty
 Na ukladanie argumentov inštrukcií je implementována trieda `Argument`. Objekty tejto triedy majú uloženú informáciu o hodnote a typu argumentu ktorý reprezentujú.

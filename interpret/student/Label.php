@@ -18,7 +18,7 @@ class Label{
         $this->jump = null;
         $this->calls = new Stack();
     }
-
+    //add label with its instruction order to array
     public function addLabel(string $label, int $order):void{
         if(array_key_exists($label, $this->labels)){
             throw new Exception(52);
