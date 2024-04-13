@@ -3,14 +3,10 @@
 namespace IPP\Student; 
 
 use IPP\Core\AbstractInterpreter;
-use IPP\Core\Exception\NotImplementedException;
-use IPP\Core\Exception\XMLException;
 use IPP\Student\Instruction;
 use IPP\Student\FrameManager;
 use IPP\Student\InputOutput;
 use IPP\Student\Exception\Exception;
-use UnexpectedValueException;
-use IPP\Core\Exception\IPPException;
 
 require_once 'InstructionFactory.php';
 

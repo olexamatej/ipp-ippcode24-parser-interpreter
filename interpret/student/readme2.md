@@ -30,5 +30,17 @@ V prípade skokovej inštrukcie sa do triedy objektu triedy `Label` uloží skok
 Na ukladanie argumentov inštrukcií je implementována trieda `Argument`. Objekty tejto triedy majú uloženú informáciu o hodnote a typu argumentu ktorý reprezentujú.
 
 #### Rámce
+Dočasný rámec a globálny rámec je implementovaný pomocou triedy `Frame`, ktorá si ho ukladá ako pole. Tieto rámce, spolu s lokálnym rámcom, ktorý je implementovaný pomocou triedy `Stack`, sú uložené v objekte triedy `FrameManager`, vďaka ktorej môžeme jednotne pristúpovať k jednotlivým rámcom. Pomocou triedy `FrameManager` sú implementované aj metódy na prácu s premennými.
 
-Dočasný rámec a globálny rámec je implementovaný pomocou triedy `Frame`, ktorá si ho ukladá ako pole. Tieto rámce, spolu s lokálnym rámcom sú uložené v objekte triedy `FrameManager`
+#### Inštrukcie
+Každá inštrukcia má svoju vlastnú triedu implementovanú v súbore `InstructionFactory`, pomocou návrhového vzoru `Factory`. Každá trieda dedí z triedy `Instruction`, v ktorej sú uložené argumenty a inštrukcia. Následne sa v `InstructionFactory` vytvorí inštancia triedy konkrétnej inštrukcie.
+
+#### Návestia
+Návestia sú implementované v triede `Label`, ktorá si ich ukladá v asociatívnom poli, s číslom inštrukcie ktorú reprezentujú. Táto trieda má taktiež atribut triedy `Stack`, v ktorej sú uložené volania, takže v prípade inštrukcie `return` sa prevedie skok na číslo inštrukcie na vrchu tohto zásobníku. V tejto triede sa taktiež ukladá prípadny skok v premennej `jump`. V prípade skokovej inštrukcie sa táto premenná nastaví na inštrukčné číslo návestia na ktorý sa má tento skok previesť a v behu programu sa skok vykoná.
+
+#### Zásobník
+V triede `Stack` je implementovaný zásobník, využívaný na lokálny rámec, pre inštrukcie so zásobníkom a pre volania funkcií.
+
+#### Premenné
+Premenné sú implementované v triede `Variable`. Ukladanie a práca s premennými je implementovaná pomocou triedy `FrameManager`. Metódy tejto triedy si z reprezentácie premennej, napr. `GF@var` zistia rámec, v ktorom sa premenná nachádza a následná práca s premennou je už vykonána v potrebnom rámci.
+
